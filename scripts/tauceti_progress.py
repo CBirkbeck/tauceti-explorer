@@ -36,8 +36,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-URL = "https://taucetiproject.github.io/TauCeti/static/progress.json"
-PAGE = "https://taucetiproject.github.io/TauCeti/progress/"
+URL = "https://taucetiproject.org/static/progress.json"
+PAGE = "https://taucetiproject.org/structure.html"
 REPOSITORY = "https://github.com/TauCetiProject/TauCetiRoadmap/blob/main/"
 COPY = ROOT / "data" / "tauceti-progress.json"
 READMES = ROOT / "data" / "tauceti-new-roadmaps.json"
