@@ -1,4 +1,5 @@
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -446,13 +447,189 @@ class RewrittenRoadmaps(unittest.TestCase):
         board = self.board(self.sha(texts["TauCetiRoadmap/Curves/README.md"]))
         board["rows"][3]["readme_sha"] = self.sha(texts["TauCetiRoadmap/Other/README.md"])
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(tauceti_progress.urllib.request, "urlopen", urlopen):
-            snapshot, copy = Path(folder) / "atlas.json", Path(folder) / "readmes.json"
+            snapshot, manifest, cache = Path(folder) / "atlas.json", Path(folder) / "readmes.json", Path(folder) / "cache"
             snapshot.write_text(json.dumps(self.atlas()), encoding="utf-8")
-            readmes = tauceti_progress.fetch_readmes(board, snapshot, copy)
-            self.assertEqual(json.loads(copy.read_text(encoding="utf-8")), readmes)
+            readmes = tauceti_progress.fetch_readmes(board, snapshot, manifest, cache)
+            self.assertEqual(tauceti_progress.load_readmes(manifest, cache), readmes)
+            # The stale-layer check reads the rewritten READMEs the build will: the build finds the same roadmaps stale.
+            self.assertEqual(sorted(tauceti_progress.stale_roadmaps(self.atlas(), board, tauceti_progress.load_readmes(manifest, cache))),
+                             [self.FORMS, self.PDE])
         # Every changed README is read; only the rewritten roadmaps' are kept.
         self.assertEqual(sorted(asked), sorted(texts))
         self.assertEqual(sorted(readmes), ["TauCetiRoadmap/Forms", "TauCetiRoadmap/PDE"])
+
+
+class ReadmeStore(unittest.TestCase):
+    """The READMEs the build reads are not committed: data/tauceti-readmes.json records where each is (its path, the
+    commit of TauCetiRoadmap the board read and its SHA-256), and a cache keyed by that hash holds the texts."""
+    NEW = "# Roadmap: sieves\n\nThis roadmap builds sieves, with enough words to make a summary of the sort the atlas shows.\n\n## Layer 0: the large sieve\n\nSieve.\n"
+    HEAD = "4fa5cbed3b1e2962b3704d5114e03ceeabce6cba"
+
+    def setUp(self):
+        import tempfile
+        self.folder = Path(tempfile.mkdtemp(prefix="tauceti-readmes-"))
+        self.snapshot, self.manifest, self.cache = self.folder / "atlas.json", self.folder / "tauceti-readmes.json", self.folder / "cache"
+        self.snapshot.write_text(json.dumps({"roadmaps": [], "stages": []}), encoding="utf-8")
+        self.texts, self.asked, self.missing = {}, [], set()
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self.folder, ignore_errors=True)
+
+    def urlopen(self, url, timeout):
+        import io
+        import urllib.error
+        from unittest import mock
+        self.asked.append(url)
+        commit, path = url.split("/TauCetiRoadmap/", 1)[1].split("/", 1)
+        text = self.texts.get((commit, path), self.texts.get(path))
+        if text is None or (commit, path) in self.missing:
+            raise urllib.error.HTTPError(url, 404, "Not Found", {}, io.BytesIO())
+        return mock.MagicMock(**{"__enter__.return_value.read.return_value": text.encode("utf-8")})
+
+    def sha(self, text):
+        import hashlib
+        return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+    def board(self, **readmes):
+        rows = [{"id": "TauCetiRoadmap/" + name, "title": name, "readme": f"TauCetiRoadmap/{name}/README.md", "readme_sha": self.sha(text),
+                 "layer_ids": json.dumps(["Layer 0"]), "layers": json.dumps(["Layer 0: the large sieve"]), "states": json.dumps(["untouched"])}
+                for name, text in readmes.items()]
+        return {"exported_at": "2026-12-08T08:51:19Z", "roadmap_head": self.HEAD, "rows": rows}
+
+    def fetch(self, board):
+        from unittest import mock
+        import tauceti_progress
+        for row in board["rows"]:
+            self.texts.setdefault(row["readme"], None)
+        with mock.patch.object(tauceti_progress.urllib.request, "urlopen", self.urlopen):
+            return tauceti_progress.fetch_readmes(board, self.snapshot, self.manifest, self.cache)
+
+    def test_a_readme_is_read_at_the_boards_commit_and_recorded_with_its_hash(self):
+        from tauceti_progress import load_manifest, load_readmes
+        self.texts["TauCetiRoadmap/Sieves/README.md"] = self.NEW
+        readmes = self.fetch(self.board(Sieves=self.NEW))
+        self.assertEqual(readmes, {"TauCetiRoadmap/Sieves": self.NEW})
+        self.assertEqual(self.asked, [f"https://raw.githubusercontent.com/TauCetiProject/TauCetiRoadmap/{self.HEAD}/TauCetiRoadmap/Sieves/README.md"])
+        self.assertEqual(load_manifest(self.manifest), {"TauCetiRoadmap/Sieves": {"path": "TauCetiRoadmap/Sieves/README.md", "commit": self.HEAD,
+                                                                                    "sha256": self.sha(self.NEW)}})
+        # The manifest is small: it carries no text.
+        self.assertNotIn("large sieve", self.manifest.read_text(encoding="utf-8"))
+        self.assertEqual(load_readmes(self.manifest, self.cache), readmes)
+
+    def test_a_second_run_downloads_only_the_readmes_that_changed(self):
+        from tauceti_progress import load_manifest
+        primes = "# Roadmap: primes\n\nThis roadmap counts primes.\n\n## Layer 0: the large sieve\n\nPrimes.\n"
+        self.texts.update({"TauCetiRoadmap/Sieves/README.md": self.NEW, "TauCetiRoadmap/Primes/README.md": primes})
+        self.fetch(self.board(Sieves=self.NEW, Primes=primes))
+        before, self.asked = load_manifest(self.manifest), []
+        # The same board again: nothing is downloaded, and the record does not change.
+        self.fetch(self.board(Sieves=self.NEW, Primes=primes))
+        self.assertEqual(self.asked, [])
+        self.assertEqual(load_manifest(self.manifest), before)
+        # Primes is rewritten, at a later commit: only it is downloaded, and only its record changes.
+        later = dict(self.board(Sieves=self.NEW, Primes=primes + "More.\n"), roadmap_head="later")
+        self.texts["TauCetiRoadmap/Primes/README.md"] = primes + "More.\n"
+        readmes = self.fetch(later)
+        self.assertEqual(self.asked, ["https://raw.githubusercontent.com/TauCetiProject/TauCetiRoadmap/later/TauCetiRoadmap/Primes/README.md"])
+        after = load_manifest(self.manifest)
+        self.assertEqual(after["TauCetiRoadmap/Sieves"], before["TauCetiRoadmap/Sieves"])
+        self.assertEqual(after["TauCetiRoadmap/Primes"]["commit"], "later")
+        self.assertEqual(readmes["TauCetiRoadmap/Primes"], primes + "More.\n")
+        # The cache keeps one README per roadmap on the board: the old Primes has gone.
+        self.assertEqual(sorted(path.stem for path in self.cache.glob("*.md")), sorted(entry["sha256"] for entry in after.values()))
+
+    def test_a_readme_moved_since_the_boards_commit_is_read_at_main(self):
+        from tauceti_progress import load_manifest
+        self.texts["TauCetiRoadmap/Sieves/README.md"] = self.NEW
+        self.missing.add((self.HEAD, "TauCetiRoadmap/Sieves/README.md"))
+        self.fetch(self.board(Sieves=self.NEW))
+        self.assertEqual([url.split("/TauCetiRoadmap/", 1)[1].split("/", 1)[0] for url in self.asked], [self.HEAD, "main"])
+        self.assertEqual(load_manifest(self.manifest)["TauCetiRoadmap/Sieves"]["commit"], "main")
+
+    def test_a_readme_found_nowhere_leaves_its_roadmap_off_the_map(self):
+        import contextlib
+        import io
+        from tauceti_progress import load_manifest
+        said = io.StringIO()
+        with contextlib.redirect_stderr(said):
+            readmes = self.fetch(self.board(Sieves=self.NEW))
+        self.assertEqual((readmes, load_manifest(self.manifest)), ({}, {}))
+        self.assertIn("no README for TauCetiRoadmap/Sieves", said.getvalue())
+
+    def test_a_published_build_needs_every_readme_recorded(self):
+        from tauceti_progress import load_readmes
+        self.texts["TauCetiRoadmap/Sieves/README.md"] = self.NEW
+        self.fetch(self.board(Sieves=self.NEW))
+        for path in self.cache.glob("*.md"):
+            path.unlink()
+        with self.assertRaisesRegex(ValueError, "--readmes"):
+            load_readmes(self.manifest, self.cache)
+        # The campaign's own map, which is not published, is built without it.
+        self.assertEqual(load_readmes(self.manifest, self.cache, require=False), {})
+
+    def test_the_committed_record_is_enough_to_read_every_readme_again(self):
+        from unittest import mock
+        import tauceti_progress
+        # A README with Windows line ends keeps its hash: the cache holds bytes.
+        crlf = self.NEW.replace("\n", "\r\n")
+        self.texts["TauCetiRoadmap/Sieves/README.md"] = crlf
+        self.fetch(self.board(Sieves=crlf))
+        for path in self.cache.glob("*.md"):
+            path.unlink()
+        self.asked = []
+        with mock.patch.object(tauceti_progress.urllib.request, "urlopen", self.urlopen):
+            self.assertEqual(tauceti_progress.restore_readmes(self.manifest, self.cache), 1)
+            self.assertEqual(tauceti_progress.restore_readmes(self.manifest, self.cache), 0)
+        self.assertEqual(self.asked, [f"https://raw.githubusercontent.com/TauCetiProject/TauCetiRoadmap/{self.HEAD}/TauCetiRoadmap/Sieves/README.md"])
+        self.assertEqual(tauceti_progress.load_readmes(self.manifest, self.cache), {"TauCetiRoadmap/Sieves": crlf})
+        # A README that is not the one recorded is refused.
+        for path in self.cache.glob("*.md"):
+            path.unlink()
+        self.texts[(self.HEAD, "TauCetiRoadmap/Sieves/README.md")] = "# Something else\n"
+        with mock.patch.object(tauceti_progress.urllib.request, "urlopen", self.urlopen), self.assertRaisesRegex(ValueError, "not the one"):
+            tauceti_progress.restore_readmes(self.manifest, self.cache)
+
+    CITED = ("# Roadmap: sieves\n\nIntro.\n\n## Layer 0: the large sieve\n\nSieve.\n\nSource route: Montgomery, *Topics in multiplicative "
+             "number theory*, Ch. 3.\n\n```\nReferences: not this one, in code\n```\n\n## References\n\n- Bombieri, *Le grand crible*.\n"
+             "- Iwaniec–Kowalski, *Analytic number theory*.\n\n### Further detail\n\nMore reading.\n\n## Appendix\n\nNot reading.\n")
+
+    def test_the_pages_carry_no_readme_of_a_roadmap_the_board_added(self):
+        from tauceti_progress import leave_readmes
+        self.texts["TauCetiRoadmap/Sieves/README.md"] = self.NEW
+        self.fetch(self.board(Sieves=self.NEW))
+        atlas = {"roadmaps": [{"id": "tauceti:TauCetiRoadmap/Sieves", "readme": self.NEW, "summary": "Sieves."},
+                              {"id": "tauceti:TauCetiRoadmap/Old", "readme": "# Old\n"}]}
+        leave_readmes(atlas, ["tauceti:TauCetiRoadmap/Sieves"], self.manifest)
+        added, kept = atlas["roadmaps"]
+        self.assertEqual(added, {"id": "tauceti:TauCetiRoadmap/Sieves", "readme": "", "summary": "Sieves.",
+                                 "readmeUrl": f"https://raw.githubusercontent.com/TauCetiProject/TauCetiRoadmap/{self.HEAD}/TauCetiRoadmap/Sieves/README.md",
+                                 "readmeSource": f"https://github.com/TauCetiProject/TauCetiRoadmap/blob/{self.HEAD}/TauCetiRoadmap/Sieves/README.md"})
+        # A roadmap of the snapshot keeps its README.
+        self.assertEqual(kept["readme"], "# Old\n")
+
+    def test_a_readme_left_out_leaves_what_its_roadmaps_reading_is_read_from_at_its_lines(self):
+        from tauceti_progress import citation_blocks
+        found = citation_blocks(self.CITED)
+        lines = self.CITED.split("\n")
+        # Each block is where it was in the README.
+        for line, text in found:
+            self.assertEqual(lines[line:line + text.count("\n") + 1], text.split("\n"))
+        # A block naming its source, a bibliography (a heading inside it does not end it) and the heading that ends it;
+        # not the layers, not the code, not what follows the bibliography.
+        self.assertEqual([text for _, text in found], [
+            "Source route: Montgomery, *Topics in multiplicative number theory*, Ch. 3.", "## References", "- Bombieri, *Le grand crible*.",
+            "- Iwaniec–Kowalski, *Analytic number theory*.", "More reading.", "## Appendix"])
+
+    def test_the_patterns_are_those_of_the_page(self):
+        # tauceti_progress reads a README's citations with the patterns of src/references.js, its \b written out.
+        import tauceti_progress
+        script = (ROOT / "src" / "references.js").read_text(encoding="utf-8")
+        for name, pattern in (("bibliographyHeading", tauceti_progress.BIBLIOGRAPHY_HEADING), ("sourceMarker", tauceti_progress.SOURCE_MARKER)):
+            with self.subTest(name):
+                source = re.search(r"const " + name + r" = /(.*)/[gimsuy]*;\n", script).group(1)
+                self.assertEqual(source.replace(r"\b(?:", "(?<![A-Za-z0-9_])(?:").replace(r")\b", ")(?![A-Za-z0-9_])"), pattern.pattern)
+                self.assertTrue(pattern.flags & re.I)
 
 
 class ReadmeLayers(unittest.TestCase):

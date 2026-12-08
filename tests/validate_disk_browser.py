@@ -62,9 +62,11 @@ with sync_playwright() as p:
         record(scope + ': at rest the disk is closed and the sun offers to open it', rest['state'] == 'closed' and rest['display'] == 'none'
                and rest['items'] == 0 and rest['label'] == 'Open the Mathlib disk' and rest['atOverview'])
         if scope == 'Desktop':
+            # Which sectors have no roadmap yet comes from the data: Rings and Algebras (math.RA), the one named here until
+            # 2026-12, had thirteen of Tau Ceti's by 2026-12-08, when every category had some; then no sector is named so.
             record('At rest, a sector with no roadmaps yet is named faintly with its identifier', page.evaluate("""() => {
-              const names = [...document.querySelectorAll('.tau-label-emptysector')].map(l => l.textContent);
-              return TauExplorer.getUniverse().emptySectors.length > 0 && names.some(n => n.includes('RINGS AND ALGEBRAS') && n.includes('math.RA')); }"""))
+              const names = [...document.querySelectorAll('.tau-label-emptysector')].map(l => l.textContent), empty = TauExplorer.getUniverse().emptySectors;
+              return empty.length ? empty.some(s => s.code && names.some(n => n.includes((s.short || s.label).toUpperCase()) && n.includes(s.code))) : !names.length; }"""))
         record(scope + ': each sector\'s tint reaches the lines either side of it, with no empty strip along them', page.evaluate("""() => {
           const u = TauExplorer.getUniverse(), rules = u.guides.rules.map(r => r.angle), near = a => rules.some(r => Math.abs(Math.atan2(Math.sin(a - r), Math.cos(a - r))) < 1e-6);
           return u.galaxies.every(g => near(g.b0) && near(g.b1)); }"""))

@@ -24,6 +24,13 @@ class Proposals(unittest.TestCase):
         self.assertEqual({folder: p["number"] for folder, p in chosen.items()},
                          {"TauCetiRoadmap/Sheaves": 1, "TauCetiRoadmap/OperatorTheory/Toeplitz": 4})
 
+    def test_a_roadmap_archived_as_complete_is_on_main_under_its_old_folder_too(self):
+        # Pull request #986 re-adds PolynomialGaloisGroups, which Tau Ceti archived as complete: it proposes nothing.
+        pulls = [pull(986, "2026-11-20", ("TauCetiRoadmap/PolynomialGaloisGroups/README.md", "ADDED")),
+                 pull(987, "2026-11-20", ("TauCetiRoadmap/PolynomialGaloisGroupsPartIV/README.md", "ADDED"))]
+        chosen = proposed(pulls, {"Completed/PolynomialGaloisGroups", "TauCetiRoadmap/PolynomialGaloisGroupsPartII"})
+        self.assertEqual({folder: p["number"] for folder, p in chosen.items()}, {"TauCetiRoadmap/PolynomialGaloisGroupsPartIV": 987})
+
     def test_of_two_pull_requests_adding_one_roadmap_the_one_updated_last_wins(self):
         pulls = [pull(5, "2026-10-21T09:00:00Z", ("TauCetiRoadmap/Sheaves/README.md", "ADDED")),
                  pull(6, "2026-10-21T10:00:00Z", ("TauCetiRoadmap/Sheaves/README.md", "ADDED")),

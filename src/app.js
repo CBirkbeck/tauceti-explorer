@@ -1,7 +1,16 @@
 (function () {
 'use strict';
 const offlineDocument='<!doctype html>\n'+document.documentElement.outerHTML;
-const DATA=JSON.parse(document.getElementById('atlas-data').textContent);
+// The roadmaps, their layers and the links, most of the data, are in parts beside the page (scripts/page_parts.py), which load
+// before this script; each record goes back to its place. An offline copy carries the parts inline (offlineCopy).
+const atlasParts=new Map((window.TauAtlasParts||[]).map(([name,text])=>[name,text]));
+const DATA=(()=>{const data=JSON.parse(document.getElementById('atlas-data').textContent),spec=data.dataParts;if(!spec)return data;delete data.dataParts;
+ for(const [key,count] of Object.entries(spec.counts))data[key]=new Array(count);
+ for(const name of spec.parts){if(!atlasParts.has(name))throw new Error(`The atlas could not read its data beside the page (${spec.folder}/${name}.js).`);
+  for(const [key,rows] of Object.entries(JSON.parse(atlasParts.get(name))))for(const [index,record] of rows)data[key][index]=record;}
+ return data;})();
+// The page as one file, its parts inline, as an offline copy carries it.
+function offlineCopy(){return offlineDocument.replace(/<script src="[^"]*" data-atlas-part="([^"]+)"><\/script>/g,(tag,name)=>atlasParts.has(name)?'<script>(window.TauAtlasParts=window.TauAtlasParts||[]).push('+JSON.stringify([name,atlasParts.get(name)]).replace(/</g,'\\u003c')+')</script>':tag);}
 const $=id=>document.getElementById(id);
 const maps=new Map(DATA.roadmaps.map(r=>[r.id,r]));
 const stages=new Map(DATA.stages.map(s=>[s.id,s]));
@@ -497,8 +506,9 @@ function renderAtlasProgress(){
 }
 function render(){renderAtlasProgress();document.body.classList.toggle('is-system-view',!!state.layer);document.querySelector('[data-view="subjects"] small').textContent=allGroups.filter(g=>DATA.roadmaps.some(r=>r.group===g.id&&permitted(r))||visibleOpportunities().some(a=>a.group===g.id)).length;document.querySelectorAll('[data-view]').forEach(n=>n.classList.toggle('active',n.dataset.view===state.view||(state.view!=='subjects'&&n.dataset.view==='all')));$('source-filter').value=state.origin;$('activity-filter').value=state.activity;renderBreadcrumbs();renderInspector();renderCatalogue();renderPins();renderStats();syncGraph(true);}
 function showDocument(doc){currentDoc=doc;$('reader-title').textContent=shortTitle(doc.title);const body=clear($('reader-body'));if(doc.summary){const synopsis=el('aside','reader-summary');synopsis.append(el('p','',doc.summary));body.append(synopsis);}body.append(TauMarkdown.render(doc.text,{basePath:doc.path}));$('open-source').href=fileURL(doc.path);clear($('reader-toc'));body.querySelectorAll('h2,h3').forEach(h=>{$('reader-toc').append(btn(h.dataset.tocLabel||h.textContent,()=>h.scrollIntoView({behavior:'smooth',block:'start'})));});if(!$('reader').open)$('reader').showModal();body.scrollTop=0;}
-function openReader(id,kind='auto'){const r=maps.get(id);if(!r){const doc=documents.get(id);if(doc)showDocument({...doc,path:doc.sourcePath});return;}if(kind==='auto'&&r.blueprint?.documents?.length){openBlueprintDocument(r);return;}let text=r.readme,title=r.title,path=r.sourcePath;if(kind==='status'){text=r.statusMarkdown;title=r.title+' — status';path=r.sourcePath.replace(/README\.md$/,'STATUS.md');}if(kind==='progress'){text=r.progressMarkdown;title=r.title+' — progress log';path=r.sourcePath.replace(/README\.md$/,'PROGRESS.md');}if(!text&&r.readmeUrl&&!['status','progress'].includes(kind)){const doc={id,kind,title,path,summary:kind==='readme'?r.summary:null};showDocument({...doc,text:'*Reading the README on its pull request\'s branch…*'});
- fetchText(r.readmeUrl).then(t=>{if(currentDoc?.id===id)showDocument({...doc,text:t});}).catch(()=>{if(currentDoc?.id===id)showDocument({...doc,text:`> The README is on its pull request's branch, which this copy cannot reach now: [open it on GitHub](${path}).`});});return;}
+function openReader(id,kind='auto'){const r=maps.get(id);if(!r){const doc=documents.get(id);if(doc)showDocument({...doc,path:doc.sourcePath});return;}if(kind==='auto'&&r.blueprint?.documents?.length){openBlueprintDocument(r);return;}let text=r.readme,title=r.title,path=r.sourcePath;if(kind==='status'){text=r.statusMarkdown;title=r.title+' — status';path=r.sourcePath.replace(/README\.md$/,'STATUS.md');}if(kind==='progress'){text=r.progressMarkdown;title=r.title+' — progress log';path=r.sourcePath.replace(/README\.md$/,'PROGRESS.md');}if(!text&&r.readmeUrl&&!['status','progress'].includes(kind)){const doc={id,kind,title,path,summary:kind==='readme'?r.summary:null},where=r.origin==='proposed'?'on its pull request\'s branch':'on GitHub';showDocument({...doc,text:`*Reading the README ${where}…*`});
+ // A proposed roadmap's README is on its branch; one the board added since the snapshot, at the commit the build read (scripts/tauceti_progress.py, leave_readmes).
+ fetchText(r.readmeUrl).then(t=>{if(currentDoc?.id===id)showDocument({...doc,text:t});}).catch(()=>{if(currentDoc?.id===id)showDocument({...doc,text:`> The README is ${where}, which this copy cannot reach now: [open it on GitHub](${r.readmeSource||path}).`});});return;}
  if(text)showDocument({id,kind,text,title,path,summary:kind==='readme'?r.summary:null});}
 
 function fileURL(path){if(!path)return'#';try{if(/^(https?:|file:)/.test(path))return new URL(path).href;if(path.startsWith('/'))return new URL(path,'file:///').href;return new URL(path,location.href).href;}catch{return'#';}}
@@ -512,7 +522,7 @@ $('source-filter').addEventListener('change',e=>navigate({origin:e.target.value,
 $('activity-filter').addEventListener('change',e=>navigate({activity:e.target.value,view:'all',id:null,selected:null,...(e.target.value==='unmapped'?{unmapped:true,origin:'all'}:{})}));
 $('catalogue-button').addEventListener('click',()=>{const open=document.body.classList.toggle('catalogue-open');$('catalogue-button').setAttribute('aria-expanded',String(open));if(open)$('search').focus();});
 $('stats-button').addEventListener('click',()=>{renderStats();$('stats-dialog').showModal();});$('close-stats').addEventListener('click',()=>$('stats-dialog').close());
-$('download-offline').addEventListener('click',()=>download('TauCeti_Atlas.html',offlineDocument,'text/html'));
+$('download-offline').addEventListener('click',()=>download('TauCeti_Atlas.html',offlineCopy(),'text/html'));
 $('close-inspector').addEventListener('click',()=>{state.selected=null;try{history.replaceState(null,'',routeHash(state));}catch{}renderInspector();renderCatalogue();graph.select(null);});
 $('zoom-in').addEventListener('click',()=>graph.zoomIn());$('zoom-out').addEventListener('click',()=>graph.zoomOut());$('fit-graph').addEventListener('click',()=>graph.zoomToView(viewTarget(),true));
 $('export-graph').addEventListener('click',()=>download('TauCeti-'+state.view+'.svg',graph.exportSVG(),'image/svg+xml'));
