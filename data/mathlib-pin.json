@@ -1,5 +1,5 @@
 {
-  "mathlib": "2cabef97b63d3275776b8b060d802de6a6fa1055",
-  "toolchain": "leanprover/lean4:v4.36.0-rc1",
-  "basis": "The Mathlib commit in Tau Ceti's lake-manifest.json on its main branch when the disk was last made (scripts/mathlib_refresh.sh)."
+  "mathlib": "9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "basis": "The Mathlib commit in Tau Ceti's lake-manifest.json on its main branch when scripts/mathlib_refresh.sh last made the disk."
 }
