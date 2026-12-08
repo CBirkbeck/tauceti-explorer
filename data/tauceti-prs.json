@@ -1,5 +1,5 @@
 {
- "openPulls": 407,
+ "openPulls": 410,
  "pulls": [
   {
    "author": "gersh",
@@ -532,13 +532,13 @@
    "head": "brettkoonce/TauCetiRoadmap",
    "labels": [
     "ai-found-no-errors",
-    "awaiting-human-approval",
-    "awaiting-review"
+    "awaiting-author",
+    "awaiting-human-approval"
    ],
    "number": 2876,
    "sha": "918cdfb60037defa4035c59779117911b3a5f12c",
    "title": "Add DiscreteTimeFinance roadmap: fundamental theorems, superhedging and American claims on finite markets",
-   "updatedAt": "2026-12-03T00:27:18Z",
+   "updatedAt": "2026-12-08T19:21:58Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/2876"
   },
   {
@@ -1255,23 +1255,6 @@
   },
   {
    "author": "brettkoonce",
-   "createdAt": "2026-11-27T00:17:51Z",
-   "draft": false,
-   "head": "brettkoonce/TauCetiRoadmap",
-   "labels": [
-    "ai-found-no-errors",
-    "awaiting-author",
-    "awaiting-dependencies",
-    "awaiting-review"
-   ],
-   "number": 3195,
-   "sha": "f79b76a32b20ec6fa1be000d2c096b680203557e",
-   "title": "Add PolyaUrnsAndExchangeableSequences roadmap: finite-colour Pólya urns, Dirichlet limit, predictive characterization and posterior",
-   "updatedAt": "2026-12-07T23:06:48Z",
-   "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/3195"
-  },
-  {
-   "author": "brettkoonce",
    "createdAt": "2026-11-27T00:34:23Z",
    "draft": false,
    "head": "brettkoonce/TauCetiRoadmap",
@@ -1349,22 +1332,6 @@
    "title": "Add CopulasAndDependenceBounds roadmap: Fréchet–Hoeffding bounds, Sklar's theorem, comonotonicity and Hoeffding's covariance identity",
    "updatedAt": "2026-11-27T03:01:32Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/3200"
-  },
-  {
-   "author": "brettkoonce",
-   "createdAt": "2026-11-27T01:59:18Z",
-   "draft": false,
-   "head": "brettkoonce/TauCetiRoadmap",
-   "labels": [
-    "ai-found-no-errors",
-    "awaiting-author",
-    "awaiting-review"
-   ],
-   "number": 3201,
-   "sha": "656b81a28a16fdeef4b18a34f2a2d2a727b14ea2",
-   "title": "Add ConjugatePriorsAndPosteriorUpdates roadmap: classical conjugate updates and the Diaconis–Ylvisaker theorems",
-   "updatedAt": "2026-12-08T14:24:17Z",
-   "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/3201"
   },
   {
    "author": "brettkoonce",
@@ -2507,13 +2474,12 @@
    "head": "Deicyde/TauCetiRoadmap",
    "labels": [
     "ai-found-no-errors",
-    "awaiting-human-approval",
-    "awaiting-review"
+    "awaiting-author"
    ],
    "number": 3403,
    "sha": "8f55bfc1307e013f408f8eb1bbcd39e1599a43a9",
    "title": "RationalTwoTorsionTwoConverse: roadmap",
-   "updatedAt": "2026-12-07T17:15:36Z",
+   "updatedAt": "2026-12-08T18:11:01Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/3403"
   },
   {
@@ -2713,13 +2679,14 @@
    "draft": false,
    "head": "sjh227/TauCetiRoadmap",
    "labels": [
+    "ai-found-no-errors",
     "awaiting-author",
     "awaiting-review"
    ],
    "number": 3460,
    "sha": "3ea0a21577c6625b4d8a6322db8f79d8aa9903dc",
    "title": "Expander Graphs Part II",
-   "updatedAt": "2026-12-08T13:13:27Z",
+   "updatedAt": "2026-12-08T16:16:38Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/3460"
   },
   {
@@ -3583,9 +3550,9 @@
     "awaiting-dependencies"
    ],
    "number": 3910,
-   "sha": "d332e5a0aefc495171c2aaa3c4bbf450673add85",
+   "sha": "42ad187f1b364dd66d53650bc4d151ea80d4caa3",
    "title": "Roadmap: Dimensional stability in 3 + 1 dimensions (classical and quantum Ehrenfest)",
-   "updatedAt": "2026-12-08T08:28:12Z",
+   "updatedAt": "2026-12-08T19:26:17Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/3910"
   },
   {
@@ -3609,14 +3576,11 @@
    "createdAt": "2026-12-05T17:22:02Z",
    "draft": false,
    "head": "naype888-cloud/TauCetiRoadmap",
-   "labels": [
-    "ai-found-no-errors",
-    "awaiting-human-approval"
-   ],
+   "labels": [],
    "number": 3912,
-   "sha": "d3428161778300ac23e92c6d58a5282150511506",
-   "title": "Roadmap: Dimensionless constants on the tight-binding alpha model",
-   "updatedAt": "2026-12-08T08:33:41Z",
+   "sha": "7e6137545ddbbb958ff8a5bae4cc85157dd75457",
+   "title": "Roadmap: Dimensionless invariant constants on the tight-binding alpha discrete lattice model",
+   "updatedAt": "2026-12-08T19:16:26Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/3912"
   },
   {
@@ -3771,66 +3735,6 @@
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4331"
   },
   {
-   "author": "bjbraams",
-   "createdAt": "2026-12-06T13:49:55Z",
-   "draft": false,
-   "head": "bjbraams/TauCetiRoadmap",
-   "labels": [
-    "ai-found-no-errors",
-    "awaiting-review"
-   ],
-   "number": 4335,
-   "sha": "7dd16be9e6c307c6aea2b3b5f0efc5eade3aa96f",
-   "title": "Roadmap: SymbolicMethodAndCombinatorialClasses (Combinatorics: the Symbolic Method and Combinatorial Classes)",
-   "updatedAt": "2026-12-08T13:56:31Z",
-   "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4335"
-  },
-  {
-   "author": "bjbraams",
-   "createdAt": "2026-12-06T13:49:57Z",
-   "draft": false,
-   "head": "bjbraams/TauCetiRoadmap",
-   "labels": [
-    "ai-found-no-errors",
-    "awaiting-review"
-   ],
-   "number": 4336,
-   "sha": "ae4c98ce9ba75bf47207a4dce623fe0d84f434bc",
-   "title": "Roadmap: StirlingLahAndBellNumbers (Combinatorics: Stirling, Lah and Bell Numbers)",
-   "updatedAt": "2026-12-08T13:56:33Z",
-   "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4336"
-  },
-  {
-   "author": "bjbraams",
-   "createdAt": "2026-12-06T13:49:58Z",
-   "draft": false,
-   "head": "bjbraams/TauCetiRoadmap",
-   "labels": [
-    "ai-found-no-errors",
-    "awaiting-review"
-   ],
-   "number": 4337,
-   "sha": "dbb285a492f44d67e415c71771bb7d514874e545",
-   "title": "Roadmap: HypergeometricTermsAndCreativeTelescoping (Combinatorics: Hypergeometric Terms and Creative Telescoping)",
-   "updatedAt": "2026-12-08T13:56:34Z",
-   "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4337"
-  },
-  {
-   "author": "bjbraams",
-   "createdAt": "2026-12-06T13:50:00Z",
-   "draft": false,
-   "head": "bjbraams/TauCetiRoadmap",
-   "labels": [
-    "ai-found-no-errors",
-    "awaiting-review"
-   ],
-   "number": 4338,
-   "sha": "f1582102d8ad2d80b0e17e6e3a6d859ff136a9ad",
-   "title": "Roadmap: PartitionFunctionAsymptotics (Combinatorics: Partition Function Asymptotics)",
-   "updatedAt": "2026-12-08T13:56:35Z",
-   "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4338"
-  },
-  {
    "author": "igor-kortchemski",
    "createdAt": "2026-12-06T14:20:08Z",
    "draft": false,
@@ -3939,7 +3843,7 @@
    "number": 4358,
    "sha": "1735d2d21bd0b4b72a1b00cdb678ca303dd8a154",
    "title": "Roadmap: BellPolynomialsAndRiordanArrays (Combinatorics: Bell Polynomials and Riordan Arrays)",
-   "updatedAt": "2026-12-07T16:15:22Z",
+   "updatedAt": "2026-12-08T18:35:16Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4358"
   },
   {
@@ -3949,13 +3853,13 @@
    "head": "bjbraams/TauCetiRoadmap",
    "labels": [
     "ai-found-no-errors",
-    "awaiting-dependencies",
+    "awaiting-human-approval",
     "awaiting-review"
    ],
    "number": 4359,
    "sha": "3378dfc139247d064b21d34608b0e8a8712eab0b",
    "title": "Roadmap: EulerAndNorlundPolynomials (Number Theory: Euler and Nörlund Polynomials)",
-   "updatedAt": "2026-12-07T16:34:10Z",
+   "updatedAt": "2026-12-08T18:35:22Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4359"
   },
   {
@@ -4082,7 +3986,7 @@
    "number": 4385,
    "sha": "3040a817eb5dfd0d00e905307379d8ae0383f0c7",
    "title": "Roadmap: FiniteOperatorCalculus (Combinatorics: The Finite Operator Calculus)",
-   "updatedAt": "2026-12-07T16:34:47Z",
+   "updatedAt": "2026-12-08T18:35:28Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4385"
   },
   {
@@ -4295,13 +4199,13 @@
    "head": "brettkoonce/TauCetiRoadmap",
    "labels": [
     "ai-found-no-errors",
-    "awaiting-dependencies",
+    "awaiting-human-approval",
     "awaiting-review"
    ],
    "number": 4657,
    "sha": "318e611fc965b3b4c8b6f751ea65764e2f7495e0",
    "title": "Add LambertWFunction roadmap: real branches, series, bounds and the power tower",
-   "updatedAt": "2026-12-07T22:38:50Z",
+   "updatedAt": "2026-12-08T15:28:40Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4657"
   },
   {
@@ -4313,9 +4217,9 @@
     "awaiting-review"
    ],
    "number": 4659,
-   "sha": "78a1be20b4fed2e5872c7d9a27e75640e4feff4d",
+   "sha": "2659977af563a5896b216725b747e596ea49af21",
    "title": "Roadmap: ModelCategoryTheory/WeakFactorizationSystems (weak factorization systems and the small object argument)",
-   "updatedAt": "2026-12-08T13:26:17Z",
+   "updatedAt": "2026-12-08T18:24:32Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4659"
   },
   {
@@ -4328,9 +4232,9 @@
     "awaiting-review"
    ],
    "number": 4660,
-   "sha": "39dd09f9ca69afffefdd6901e9d4f632248d39b2",
+   "sha": "4845bb9f613b73ff5d29139d52db8b0c4cd39590",
    "title": "Roadmap: ModelCategoryTheory/ModelCategories (model categories, derived functors and existence theorems)",
-   "updatedAt": "2026-12-08T13:20:08Z",
+   "updatedAt": "2026-12-08T18:24:33Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4660"
   },
   {
@@ -4339,13 +4243,14 @@
    "draft": false,
    "head": "TauCetiProject/TauCetiRoadmap",
    "labels": [
+    "ai-found-no-errors",
     "awaiting-dependencies",
     "awaiting-review"
    ],
    "number": 4661,
-   "sha": "55e6faa2442997e41e104bbf0a51052c41aa5564",
+   "sha": "4b2b2d2e75ef36a05d2d8bdde842d0d62e33d0ba",
    "title": "Roadmap: ModelCategoryTheory/ReedyCategories (Reedy categories and Reedy model structures)",
-   "updatedAt": "2026-12-08T13:20:25Z",
+   "updatedAt": "2026-12-08T18:35:40Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4661"
   },
   {
@@ -4359,9 +4264,9 @@
     "awaiting-review"
    ],
    "number": 4662,
-   "sha": "c412b7f91d40703924e073e8e5475e16e7dfb353",
+   "sha": "8b40884c569b940981e1edddb978ec4fc1886e5c",
    "title": "Roadmap: ModelCategoryTheory/CylinderModelStructures (model structures from cylinders and anodyne extensions)",
-   "updatedAt": "2026-12-08T13:34:46Z",
+   "updatedAt": "2026-12-08T18:35:45Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4662"
   },
   {
@@ -4374,9 +4279,9 @@
     "awaiting-review"
    ],
    "number": 4663,
-   "sha": "72bdf0f72ffa1dcfb6100aa521609b71615401df",
+   "sha": "695da53b13c7668e607c792c275362e45a1aa141",
    "title": "Roadmap: ModelCategoryTheory/KanQuillen (the Kan–Quillen model structure)",
-   "updatedAt": "2026-12-08T13:39:18Z",
+   "updatedAt": "2026-12-08T18:35:49Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4663"
   },
   {
@@ -4388,9 +4293,9 @@
     "awaiting-review"
    ],
    "number": 4664,
-   "sha": "7c9c1f12757d8225c535217d36f3f2aefdb17970",
+   "sha": "8c3d3006a70549ab58eb1a88f59019e37f0bff07",
    "title": "Roadmap: EnrichedCategories (enriched categories)",
-   "updatedAt": "2026-12-08T13:32:27Z",
+   "updatedAt": "2026-12-08T18:30:31Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4664"
   },
   {
@@ -4403,9 +4308,9 @@
     "awaiting-review"
    ],
    "number": 4665,
-   "sha": "e3ad46ae441220523b1133e875eaf2c0f5713126",
+   "sha": "d1381053b7af93e83508402d83608e97d74956e8",
    "title": "Roadmap: ModelCategoryTheory/MonoidalModelCategories (monoidal and enriched model categories)",
-   "updatedAt": "2026-12-08T13:35:33Z",
+   "updatedAt": "2026-12-08T18:35:57Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4665"
   },
   {
@@ -4414,13 +4319,14 @@
    "draft": false,
    "head": "TauCetiProject/TauCetiRoadmap",
    "labels": [
+    "ai-found-no-errors",
     "awaiting-dependencies",
     "awaiting-review"
    ],
    "number": 4666,
-   "sha": "85b91128686a9d6af65ff43fcb495b1d4d330d31",
+   "sha": "832277bc866c9a164dabc5b1dd81b4b1e87aa00d",
    "title": "Roadmap: ModelCategoryTheory/EnrichedHomotopyTheory (homotopy theory of enriched categories and enriched diagrams)",
-   "updatedAt": "2026-12-08T13:48:57Z",
+   "updatedAt": "2026-12-08T19:01:22Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4666"
   },
   {
@@ -4434,9 +4340,9 @@
     "awaiting-review"
    ],
    "number": 4667,
-   "sha": "b41da7f640bd093613762166aa2abe0ecfda431e",
+   "sha": "4aec5e7fef2d766e567b7691d499f4ac34813497",
    "title": "Roadmap: ModelCategoryTheory/BousfieldLocalization (left Bousfield localization and presentations)",
-   "updatedAt": "2026-12-08T14:29:24Z",
+   "updatedAt": "2026-12-08T18:36:07Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4667"
   },
   {
@@ -4526,13 +4432,13 @@
    "head": "brettkoonce/TauCetiRoadmap",
    "labels": [
     "ai-found-no-errors",
-    "awaiting-dependencies",
+    "awaiting-human-approval",
     "awaiting-review"
    ],
    "number": 4675,
    "sha": "f078015df6826abbc27a879572c787cf033a8848",
    "title": "Add RightEquivalenceOfFormalPowerSeries roadmap: determinacy, splitting, unfoldings for formal germs",
-   "updatedAt": "2026-12-08T05:18:51Z",
+   "updatedAt": "2026-12-08T15:29:30Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4675"
   },
   {
@@ -4717,7 +4623,7 @@
     ]
    },
    "title": "AlgebraicFoliations: roadmap",
-   "updatedAt": "2026-12-08T00:43:08Z",
+   "updatedAt": "2026-12-08T15:29:36Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4690"
   },
   {
@@ -4829,9 +4735,9 @@
     "awaiting-review"
    ],
    "number": 4742,
-   "sha": "966a3161affe39e5ef1625943dc26bc9287bddf0",
-   "title": "Finite tensor categories and exact module-category reconstruction",
-   "updatedAt": "2026-12-08T06:09:46Z",
+   "sha": "33be160b5aadca3148b764e18c9d3f5d3ad00429",
+   "title": "Roadmap: FiniteTensorAndExactModuleCategories",
+   "updatedAt": "2026-12-08T18:09:23Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4742"
   },
   {
@@ -4844,9 +4750,9 @@
     "awaiting-review"
    ],
    "number": 4743,
-   "sha": "e65bb5a5cbeed48d704437681a4d390be7299f86",
-   "title": "Tensor Morita equivalence, balanced module products and braided centres",
-   "updatedAt": "2026-12-08T09:28:44Z",
+   "sha": "b07963f58e6debf2da5020017e06ffe13d0a5678",
+   "title": "Roadmap: TensorMoritaAndCentres",
+   "updatedAt": "2026-12-08T19:08:27Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4743"
   },
   {
@@ -4859,9 +4765,9 @@
     "awaiting-review"
    ],
    "number": 4744,
-   "sha": "615c2b77908a996559ea97629e881afc63870967",
-   "title": "Braided fusion categories, centralizers and modular data",
-   "updatedAt": "2026-12-08T06:28:35Z",
+   "sha": "9cafc595c28b222a16230da1d3b47d9c1d873acf",
+   "title": "Roadmap: BraidedFusionAndModularData",
+   "updatedAt": "2026-12-08T19:09:07Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4744"
   },
   {
@@ -4897,9 +4803,9 @@
     "awaiting-review"
    ],
    "number": 4747,
-   "sha": "a0ecaf01737247270326055067370f740d3ac401",
-   "title": "Hopf algebra braidings, ribbon structures and doubles",
-   "updatedAt": "2026-12-08T09:28:52Z",
+   "sha": "c25f52bf3778d79a829dc0761be8b54cff23630f",
+   "title": "Roadmap: HopfBraidingAndDoubles",
+   "updatedAt": "2026-12-08T19:15:44Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4747"
   },
   {
@@ -4908,13 +4814,14 @@
    "draft": false,
    "head": "jcguu95/TauCetiRoadmap",
    "labels": [
+    "ai-found-no-errors",
     "awaiting-dependencies",
     "awaiting-review"
    ],
    "number": 4748,
-   "sha": "f659edf85fb5b87386f9e0e0df315565b4f0d42b",
-   "title": "Quasi-Hopf algebras, twists and braided representations",
-   "updatedAt": "2026-12-08T09:28:56Z",
+   "sha": "601e7b3da5b743558dc7c637ef83fde04e2c758d",
+   "title": "Roadmap: QuasiHopfAlgebrasAndTwists",
+   "updatedAt": "2026-12-08T19:10:31Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4748"
   },
   {
@@ -4923,13 +4830,14 @@
    "draft": false,
    "head": "jcguu95/TauCetiRoadmap",
    "labels": [
+    "ai-found-no-errors",
     "awaiting-dependencies",
     "awaiting-review"
    ],
    "number": 4749,
-   "sha": "b9c86c827d1f01390f637cee1ea297f307e772f4",
-   "title": "Quasi-fibre functors and weak Hopf reconstruction",
-   "updatedAt": "2026-12-08T09:28:59Z",
+   "sha": "3a94625ee4015a0a6cd570521befecff08d63024",
+   "title": "Roadmap: TensorFibreFunctorsAndReconstruction",
+   "updatedAt": "2026-12-08T19:16:09Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4749"
   },
   {
@@ -4942,9 +4850,9 @@
     "awaiting-review"
    ],
    "number": 4750,
-   "sha": "fddb1de3ecc004c928bbeddf0a04116bab7f231f",
-   "title": "Generic quantum-group tensor comparisons and representative functions",
-   "updatedAt": "2026-12-08T09:29:03Z",
+   "sha": "919e04ccbfd2adc0efd368de5a91493a6cd5bc5c",
+   "title": "Roadmap: GenericQuantumGroupTensorCategories",
+   "updatedAt": "2026-12-08T19:33:51Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4750"
   },
   {
@@ -4953,13 +4861,14 @@
    "draft": false,
    "head": "jcguu95/TauCetiRoadmap",
    "labels": [
+    "ai-found-no-errors",
     "awaiting-dependencies",
     "awaiting-review"
    ],
    "number": 4751,
-   "sha": "648f9338f1e5fe3bfbf108b7a1ff2d86eef34b69",
-   "title": "Tensor group actions, equivariantization and de-equivariantization",
-   "updatedAt": "2026-12-08T09:29:07Z",
+   "sha": "0c4286918aad2f426ba90c5da094d75d57c0301a",
+   "title": "Roadmap: TensorGroupActionsAndEquivariantization",
+   "updatedAt": "2026-12-08T19:13:11Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4751"
   },
   {
@@ -4968,13 +4877,14 @@
    "draft": false,
    "head": "jcguu95/TauCetiRoadmap",
    "labels": [
+    "ai-found-no-errors",
     "awaiting-dependencies",
     "awaiting-review"
    ],
    "number": 4752,
-   "sha": "a8f4ac8de49c3b81e5ae84e4947fa1b4bde0ece0",
-   "title": "Concrete fusion categories and their module categories",
-   "updatedAt": "2026-12-08T09:29:11Z",
+   "sha": "c6e91e24e407fccc68481f12ee1c57eb606b486e",
+   "title": "Roadmap: ConcreteFusionCategories",
+   "updatedAt": "2026-12-08T19:19:06Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4752"
   },
   {
@@ -4983,13 +4893,14 @@
    "draft": false,
    "head": "jcguu95/TauCetiRoadmap",
    "labels": [
+    "ai-found-no-errors",
     "awaiting-dependencies",
     "awaiting-review"
    ],
    "number": 4753,
-   "sha": "7c0c74a8add478c0b2a55a49ca1ac8ec4ac8cb79",
-   "title": "Fusion extensions and the Brauer–Picard categorical group",
-   "updatedAt": "2026-12-08T09:29:15Z",
+   "sha": "ed8a5e2e0756e3fb94aedcb65f75d45824a4bfa2",
+   "title": "Roadmap: FusionExtensionsAndBrauerPicard",
+   "updatedAt": "2026-12-08T19:20:05Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4753"
   },
   {
@@ -5014,12 +4925,13 @@
    "draft": false,
    "head": "bjbraams/TauCetiRoadmap",
    "labels": [
-    "ai-found-no-errors"
+    "ai-found-no-errors",
+    "awaiting-human-approval"
    ],
    "number": 4757,
    "sha": "aeca0fc4d03dd9cde13fed6bb5cc7afca52fcb6d",
    "title": "Roadmap: PolynomialRemainderSequencesAndResultants (Algebra: Polynomial Remainder Sequences and Resultants)",
-   "updatedAt": "2026-12-08T14:29:19Z",
+   "updatedAt": "2026-12-08T14:43:56Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4757"
   },
   {
@@ -5042,11 +4954,14 @@
    "createdAt": "2026-12-08T09:11:09Z",
    "draft": false,
    "head": "bjbraams/TauCetiRoadmap",
-   "labels": [],
+   "labels": [
+    "ai-found-no-errors",
+    "awaiting-human-approval"
+   ],
    "number": 4759,
    "sha": "9993a66159e2a94d23a9f2d5f845a921f4b45f9c",
    "title": "Roadmap: UniformQuantifierEliminationForRealClosedFields (Logic: Uniform Quantifier Elimination for Real Closed Fields)",
-   "updatedAt": "2026-12-08T13:20:59Z",
+   "updatedAt": "2026-12-08T17:14:47Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4759"
   },
   {
@@ -5055,13 +4970,12 @@
    "draft": false,
    "head": "bjbraams/TauCetiRoadmap",
    "labels": [
-    "ai-found-no-errors",
-    "awaiting-human-approval"
+    "ai-found-no-errors"
    ],
    "number": 4760,
-   "sha": "269767bd6da84495a81793744d6225290089f723",
+   "sha": "9d743233310a89aa6f740ba828ccc54f58e6ab7c",
    "title": "Roadmap: IrreducibilityCriteriaAndPrimeDivisors (Number Theory: Irreducibility Criteria and Prime Divisors)",
-   "updatedAt": "2026-12-08T13:26:30Z",
+   "updatedAt": "2026-12-08T19:19:57Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4760"
   },
   {
@@ -5070,12 +4984,13 @@
    "draft": false,
    "head": "bjbraams/TauCetiRoadmap",
    "labels": [
-    "ai-found-no-errors"
+    "ai-found-no-errors",
+    "awaiting-human-approval"
    ],
    "number": 4761,
    "sha": "f1039f30f1cac4fd29adbeb08b55914ed757e9bc",
    "title": "Roadmap: CyclotomicPolynomialsAndMahlerMeasure (Number Theory: Cyclotomic Polynomials and the Mahler Measure)",
-   "updatedAt": "2026-12-08T14:37:50Z",
+   "updatedAt": "2026-12-08T14:43:57Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4761"
   },
   {
@@ -5163,12 +5078,13 @@
    "draft": false,
    "head": "bjbraams/TauCetiRoadmap",
    "labels": [
+    "ai-found-no-errors",
     "awaiting-dependencies"
    ],
    "number": 4773,
-   "sha": "382c2d7ef958f69c0e7782b5971efb724624f7d3",
+   "sha": "9044e7032f628ef6bb7bc67bb39d3657d5a579a4",
    "title": "Roadmap: FactorizationOfPolynomials (Number Theory: Factorization of Polynomials)",
-   "updatedAt": "2026-12-08T13:21:10Z",
+   "updatedAt": "2026-12-08T19:26:07Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4773"
   },
   {
@@ -5177,12 +5093,13 @@
    "draft": false,
    "head": "bjbraams/TauCetiRoadmap",
    "labels": [
+    "ai-found-no-errors",
     "awaiting-dependencies"
    ],
    "number": 4774,
-   "sha": "2150d22273568f5ad97c5f581be0a79c2ad1143d",
+   "sha": "f527066f06bdfd4dcf53a1e391496c0159605554",
    "title": "Roadmap: GroebnerEliminationAndBezout (Commutative Algebra: Gröbner Bases, Elimination and Bézout's Theorem)",
-   "updatedAt": "2026-12-08T13:21:13Z",
+   "updatedAt": "2026-12-08T19:26:03Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4774"
   },
   {
@@ -5190,11 +5107,14 @@
    "createdAt": "2026-12-08T10:22:35Z",
    "draft": false,
    "head": "bjbraams/TauCetiRoadmap",
-   "labels": [],
+   "labels": [
+    "ai-found-no-errors",
+    "awaiting-human-approval"
+   ],
    "number": 4775,
    "sha": "7a369410553d01cd517c9ccfa02b9427162f6ff2",
    "title": "Roadmap: PolynomialDecompositionAndRittTheory (Algebra: Polynomial Decomposition and Ritt's Theorems)",
-   "updatedAt": "2026-12-08T13:21:18Z",
+   "updatedAt": "2026-12-08T15:37:49Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4775"
   },
   {
@@ -5203,12 +5123,13 @@
    "draft": false,
    "head": "bjbraams/TauCetiRoadmap",
    "labels": [
+    "ai-found-no-errors",
     "awaiting-dependencies"
    ],
    "number": 4776,
-   "sha": "5835e6cd9e01a74f03361e683ed555a983e2c2ce",
+   "sha": "c0802ccc4cd73e252c11f05271c57a999dc6105a",
    "title": "Roadmap: PositivstellensatzAndHilbertSeventeenth (Real Algebraic Geometry: The Positivstellensatz and Hilbert's Seventeenth Problem)",
-   "updatedAt": "2026-12-08T13:21:21Z",
+   "updatedAt": "2026-12-08T19:32:08Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4776"
   },
   {
@@ -5218,9 +5139,9 @@
    "head": "bjbraams/TauCetiRoadmap",
    "labels": [],
    "number": 4777,
-   "sha": "eed535300262f7bc81556f78b792f60fbd167c7d",
+   "sha": "b60de7c71daba78970632406d36aef370094310b",
    "title": "Roadmap: SolvingPolynomialEquationsByRadicals (Algebra: Solving Polynomial Equations by Radicals)",
-   "updatedAt": "2026-12-08T13:21:25Z",
+   "updatedAt": "2026-12-08T19:08:33Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4777"
   },
   {
@@ -5230,9 +5151,9 @@
    "head": "bjbraams/TauCetiRoadmap",
    "labels": [],
    "number": 4778,
-   "sha": "90dd0e4d02954c44c311b5158b1ba2661e83a83f",
+   "sha": "acc946c84df496e47166edcbf068cd501f86b87f",
    "title": "Roadmap: SymmetricPolynomialsAndBinaryForms (Algebra: Symmetric Polynomials and Invariants of Binary Forms)",
-   "updatedAt": "2026-12-08T13:21:30Z",
+   "updatedAt": "2026-12-08T19:01:29Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4778"
   },
   {
@@ -5241,12 +5162,14 @@
    "draft": false,
    "head": "brettkoonce/TauCetiRoadmap",
    "labels": [
+    "ai-found-no-errors",
+    "awaiting-human-approval",
     "awaiting-review"
    ],
    "number": 4779,
    "sha": "a4a9bb504654716f0e57b92e81a2f379e44f5e81",
    "title": "Add AgeingClassesAndCoherentSystems roadmap: coherent systems and ageing classes",
-   "updatedAt": "2026-12-08T12:52:43Z",
+   "updatedAt": "2026-12-08T17:14:51Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4779"
   },
   {
@@ -5255,12 +5178,14 @@
    "draft": false,
    "head": "brettkoonce/TauCetiRoadmap",
    "labels": [
+    "ai-found-no-errors",
+    "awaiting-human-approval",
     "awaiting-review"
    ],
    "number": 4782,
    "sha": "3c8351d064bcb49b26ec4dd48bec0e2b7e60486e",
    "title": "Add AxiomaticCharacterizationsOfEntropy roadmap: Faddeev, information loss, relative entropy, Tsallis entropies and Hill numbers",
-   "updatedAt": "2026-12-08T13:22:08Z",
+   "updatedAt": "2026-12-08T17:14:52Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4782"
   },
   {
@@ -5269,12 +5194,14 @@
    "draft": false,
    "head": "brettkoonce/TauCetiRoadmap",
    "labels": [
+    "ai-found-no-errors",
+    "awaiting-human-approval",
     "awaiting-review"
    ],
    "number": 4783,
    "sha": "ad126ca644e09129be72e8bfb96fe84e4e3d14ee",
    "title": "Add ScalarDiffractionAndFourierOptics roadmap: Helmholtz–Kirchhoff, Rayleigh–Sommerfeld, angular spectrum, Fresnel/Fraunhofer bounds, Airy pattern",
-   "updatedAt": "2026-12-08T13:21:25Z",
+   "updatedAt": "2026-12-08T17:14:54Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4783"
   },
   {
@@ -5361,22 +5288,24 @@
     "awaiting-review"
    ],
    "number": 4790,
-   "sha": "ccc4e6c57e32e27af343386a0c8265d6c9449c8d",
+   "sha": "fc1d1cd64a7306834e7848f4d1f34623b3ce95cb",
    "title": "Add PlanarLinkagesAndPolygonSpaces roadmap: reach of planar arms, generic smoothness, Grashof's theorem, four-bar components, Peaucellier and Hart linkages",
-   "updatedAt": "2026-12-08T14:29:50Z",
+   "updatedAt": "2026-12-08T18:37:20Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4790"
   },
   {
    "author": "CBirkbeck",
    "createdAt": "2026-12-08T14:27:08Z",
-   "draft": true,
+   "draft": false,
    "head": "CBirkbeck/TauCetiRoadmap",
    "labels": [
+    "ai-found-no-errors",
+    "awaiting-dependencies",
     "awaiting-review",
     "roadmap-worker"
    ],
    "number": 4796,
-   "sha": "8241663f788be0a2e99016cefc3b36f388eb7f22",
+   "sha": "f2761f79983ee8df15bda521c0c4b4129e226d33",
    "stated": {
     "before": [
      4686,
@@ -5387,8 +5316,152 @@
     "prerequisites": []
    },
    "title": "NormalizedLinksAndModelFunctions: roadmap",
-   "updatedAt": "2026-12-08T14:28:45Z",
+   "updatedAt": "2026-12-08T18:37:24Z",
    "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4796"
+  },
+  {
+   "author": "CBirkbeck",
+   "createdAt": "2026-12-08T16:14:09Z",
+   "draft": false,
+   "head": "CBirkbeck/TauCetiRoadmap",
+   "labels": [
+    "ai-found-no-errors",
+    "awaiting-dependencies",
+    "awaiting-review",
+    "roadmap-worker"
+   ],
+   "number": 4797,
+   "sha": "0d1dae2efd0ab95a4478d3f85ee40990048dd6ef",
+   "stated": {
+    "before": [
+     4686,
+     4702,
+     4714,
+     4741,
+     4787
+    ],
+    "prerequisites": []
+   },
+   "title": "WeightedResolutionCharacteristicZero: roadmap",
+   "updatedAt": "2026-12-08T19:17:55Z",
+   "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4797"
+  },
+  {
+   "author": "brettkoonce",
+   "createdAt": "2026-12-08T16:30:03Z",
+   "draft": false,
+   "head": "brettkoonce/TauCetiRoadmap",
+   "labels": [
+    "awaiting-review"
+   ],
+   "number": 4798,
+   "sha": "b381954be7208225c8cfc704f62a8536b67b956a",
+   "title": "Add ExplicitExpLogBounds roadmap: explicit exp, log and normed-algebra exp bounds",
+   "updatedAt": "2026-12-08T18:37:33Z",
+   "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4798"
+  },
+  {
+   "author": "brettkoonce",
+   "createdAt": "2026-12-08T16:47:31Z",
+   "draft": false,
+   "head": "brettkoonce/TauCetiRoadmap",
+   "labels": [
+    "awaiting-review"
+   ],
+   "number": 4799,
+   "sha": "3d0c2b2ee8940c755c6b4b651d7705f914c5a8f8",
+   "title": "Add ElementaryProductInequalities roadmap: Weierstrass, Bonferroni and AM–GM product bounds",
+   "updatedAt": "2026-12-08T18:37:37Z",
+   "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4799"
+  },
+  {
+   "author": "CBirkbeck",
+   "createdAt": "2026-12-08T18:13:39Z",
+   "draft": true,
+   "head": "CBirkbeck/TauCetiRoadmap",
+   "labels": [
+    "awaiting-dependencies",
+    "awaiting-review",
+    "roadmap-worker"
+   ],
+   "number": 4801,
+   "sha": "1bc3ad583cbf3f58a42aa82ff2b63c269108e4f5",
+   "stated": {
+    "before": [
+     4686,
+     4702
+    ],
+    "prerequisites": []
+   },
+   "title": "ToroidalEmbeddings: roadmap",
+   "updatedAt": "2026-12-08T19:14:48Z",
+   "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4801"
+  },
+  {
+   "author": "Jonahex-2",
+   "createdAt": "2026-12-08T18:14:38Z",
+   "draft": false,
+   "head": "Jonahex-2/TauCetiRoadmap",
+   "labels": [
+    "awaiting-review"
+   ],
+   "number": 4802,
+   "sha": "f30630d9942beed3b61b589b07e4b0f40859c374",
+   "title": "Add EllipticSystemsAndElasticity roadmap: elliptic systems, Korn and Bogovskiĭ, linear elasticity, and the stationary Stokes system",
+   "updatedAt": "2026-12-08T18:15:45Z",
+   "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4802"
+  },
+  {
+   "author": "jcguu95",
+   "createdAt": "2026-12-08T18:15:48Z",
+   "draft": true,
+   "head": "jcguu95/TauCetiRoadmap",
+   "labels": [],
+   "number": 4803,
+   "sha": "8ad9b8241d2f1e59394bb1a59ec02be5f13aabbd",
+   "title": "Roadmap: Macdonald polynomials, commuting difference operators and independent Jack degeneration",
+   "updatedAt": "2026-12-08T18:24:39Z",
+   "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4803"
+  },
+  {
+   "author": "jcguu95",
+   "createdAt": "2026-12-08T18:16:06Z",
+   "draft": true,
+   "head": "jcguu95/TauCetiRoadmap",
+   "labels": [],
+   "number": 4804,
+   "sha": "cc854d4d9969e54840d62c5135ab40195095fa36",
+   "title": "Roadmap: Affine Hecke polynomial representations and GL_n normalization",
+   "updatedAt": "2026-12-08T18:24:48Z",
+   "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4804"
+  },
+  {
+   "author": "jcguu95",
+   "createdAt": "2026-12-08T18:16:22Z",
+   "draft": true,
+   "head": "jcguu95/TauCetiRoadmap",
+   "labels": [
+    "awaiting-dependencies"
+   ],
+   "number": 4805,
+   "sha": "a78a4bb3451e54a083ee0864fadf3b96dcf59022",
+   "title": "Roadmap: GL_n DAHA, nonsymmetric polynomials and Macdonald comparison",
+   "updatedAt": "2026-12-08T18:56:51Z",
+   "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4805"
+  },
+  {
+   "author": "jcguu95",
+   "createdAt": "2026-12-08T18:16:38Z",
+   "draft": true,
+   "head": "jcguu95/TauCetiRoadmap",
+   "labels": [
+    "awaiting-dependencies"
+   ],
+   "number": 4806,
+   "sha": "9cbbf1fcb5a07710d62b039649ba9bd44a489089",
+   "title": "Roadmap: Finite Gelfand pairs and the zonal/Jack correspondence",
+   "updatedAt": "2026-12-08T18:38:10Z",
+   "url": "https://github.com/TauCetiProject/TauCetiRoadmap/pull/4806"
   }
  ],
  "repository": "TauCetiProject/TauCetiRoadmap",
@@ -5400,6 +5473,10 @@
   "TauCetiRoadmap/AdditivePolynomialsAndWoundUnipotentGroups": {
    "arxiv": "math.AG",
    "pull": 4683
+  },
+  "TauCetiRoadmap/AffineHeckePolynomialRepresentations": {
+   "arxiv": "math.QA",
+   "pull": 4804
   },
   "TauCetiRoadmap/AgeingClassesAndCoherentSystems": {
    "arxiv": "math.PR",
@@ -5589,10 +5666,6 @@
    "arxiv": "math.CO",
    "pull": 4702
   },
-  "TauCetiRoadmap/ConjugatePriorsAndPosteriorUpdates": {
-   "arxiv": "math.ST",
-   "pull": 3201
-  },
   "TauCetiRoadmap/ConnectedLayerFamilies": {
    "arxiv": "math.CO",
    "pull": 3158
@@ -5681,6 +5754,10 @@
    "arxiv": "math.CO",
    "pull": 4771
   },
+  "TauCetiRoadmap/DoubleAffineHeckeAlgebras": {
+   "arxiv": "math.QA",
+   "pull": 4805
+  },
   "TauCetiRoadmap/DoubleCategoricalQuantification": {
    "arxiv": "math.CT",
    "pull": 3577
@@ -5693,6 +5770,10 @@
    "arxiv": "math.DS",
    "pull": 2990
   },
+  "TauCetiRoadmap/ElementaryProductInequalities": {
+   "arxiv": "math.CA",
+   "pull": 4799
+  },
   "TauCetiRoadmap/ElementarySubgroupsOfChevalleyGroups": {
    "arxiv": "math.GR",
    "pull": 3795
@@ -5700,6 +5781,10 @@
   "TauCetiRoadmap/EllipsoidalFiguresOfEquilibrium": {
    "arxiv": "math.MP",
    "pull": 3455
+  },
+  "TauCetiRoadmap/EllipticSystemsAndElasticity": {
+   "arxiv": "math.AP",
+   "pull": 4802
   },
   "TauCetiRoadmap/EngineeredSpinChainsAndPerfectStateTransfer": {
    "arxiv": "math.SP",
@@ -5753,6 +5838,10 @@
    "arxiv": "math.CO",
    "pull": 3017
   },
+  "TauCetiRoadmap/ExplicitExpLogBounds": {
+   "arxiv": "math.CA",
+   "pull": 4798
+  },
   "TauCetiRoadmap/ExponentialRieszBasesAndKadec": {
    "arxiv": "math.CA",
    "pull": 3378
@@ -5772,6 +5861,10 @@
   "TauCetiRoadmap/FictitiousPlay": {
    "arxiv": "math.OC",
    "pull": 3133
+  },
+  "TauCetiRoadmap/FiniteGelfandPairsAndZonalPolynomials": {
+   "arxiv": "math.RT",
+   "pull": 4806
   },
   "TauCetiRoadmap/FiniteJacobiMatricesAndInverseSpectralProblems": {
    "arxiv": "math.SP",
@@ -5968,10 +6061,6 @@
   "TauCetiRoadmap/HousingMarketsAndAssignmentGames": {
    "arxiv": "math.OC",
    "pull": 2912
-  },
-  "TauCetiRoadmap/HypergeometricTermsAndCreativeTelescoping": {
-   "arxiv": "math.CO",
-   "pull": 4337
   },
   "TauCetiRoadmap/HypothesisTestingExponents": {
    "arxiv": "math.ST",
@@ -6173,6 +6262,10 @@
    "arxiv": "math.AC",
    "pull": 3528
   },
+  "TauCetiRoadmap/MacdonaldPolynomials": {
+   "arxiv": "math.CO",
+   "pull": 4803
+  },
   "TauCetiRoadmap/ManifoldOptimization": {
    "arxiv": "math.OC",
    "pull": 1506
@@ -6208,10 +6301,6 @@
   "TauCetiRoadmap/MobiusFunctionsOfLattices": {
    "arxiv": "math.CO",
    "pull": 3906
-  },
-  "TauCetiRoadmap/ModelCategoryTheory": {
-   "arxiv": "math.CT",
-   "pull": 2269
   },
   "TauCetiRoadmap/ModelCategoryTheory/BousfieldLocalization": {
    "arxiv": null,
@@ -6341,10 +6430,6 @@
    "arxiv": "math.OC",
    "pull": 4756
   },
-  "TauCetiRoadmap/PartitionFunctionAsymptotics": {
-   "arxiv": "math.NT",
-   "pull": 4338
-  },
   "TauCetiRoadmap/PatternRacesAndPenneysGame": {
    "arxiv": "math.PR",
    "pull": 4378
@@ -6392,10 +6477,6 @@
   "TauCetiRoadmap/PointProcesses": {
    "arxiv": "math.PR",
    "pull": 417
-  },
-  "TauCetiRoadmap/PolyaUrnsAndExchangeableSequences": {
-   "arxiv": "math.PR",
-   "pull": 3195
   },
   "TauCetiRoadmap/PolynomialDecompositionAndRittTheory": {
    "arxiv": "math.AC",
@@ -6677,10 +6758,6 @@
    "arxiv": "math.CO",
    "pull": 3565
   },
-  "TauCetiRoadmap/StirlingLahAndBellNumbers": {
-   "arxiv": "math.CO",
-   "pull": 4336
-  },
   "TauCetiRoadmap/StructuredBlockOperators": {
    "arxiv": null,
    "pull": 260
@@ -6708,10 +6785,6 @@
   "TauCetiRoadmap/SwitchingGamesForestCountsAndBracedGrids": {
    "arxiv": "math.CO",
    "pull": 3461
-  },
-  "TauCetiRoadmap/SymbolicMethodAndCombinatorialClasses": {
-   "arxiv": "math.CO",
-   "pull": 4335
   },
   "TauCetiRoadmap/SymmetricGroupBlocks": {
    "arxiv": "math.RT",
@@ -6760,6 +6833,10 @@
   "TauCetiRoadmap/ToricWeakFactorization": {
    "arxiv": "math.AG",
    "pull": 4746
+  },
+  "TauCetiRoadmap/ToroidalEmbeddings": {
+   "arxiv": "math.AG",
+   "pull": 4801
   },
   "TauCetiRoadmap/TotalCurvatureAndFaryMilnor": {
    "arxiv": "math.GT",
@@ -6824,6 +6901,10 @@
   "TauCetiRoadmap/WeightedBlowUps": {
    "arxiv": "math.AG",
    "pull": 4787
+  },
+  "TauCetiRoadmap/WeightedResolutionCharacteristicZero": {
+   "arxiv": "math.AG",
+   "pull": 4797
   },
   "TauCetiRoadmap/WeisfeilerLemanAndFractionalIsomorphism": {
    "arxiv": "math.CO",

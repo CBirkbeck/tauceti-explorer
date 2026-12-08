@@ -215,6 +215,11 @@
    "path": "TauCetiRoadmap/AmenableTracesOnCStarAlgebras/README.md",
    "sha256": "ab36864bbf3be77bce0c78e29cc313f21ad5598a691e330128e46d2563fc0388"
   },
+  "TauCetiRoadmap/AmitsurLevitzki": {
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
+   "path": "TauCetiRoadmap/AmitsurLevitzki/README.md",
+   "sha256": "ac9898fb62dd9f571fff7df62f131532148a208c426237bd64659b9dcb5e55b0"
+  },
   "TauCetiRoadmap/AnabelianGeometryAndNonabelianChabauty": {
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
    "path": "TauCetiRoadmap/AnabelianGeometryAndNonabelianChabauty/README.md",
@@ -800,6 +805,11 @@
    "path": "TauCetiRoadmap/ColemanPowerSeries/README.md",
    "sha256": "16f209bd0318958187976b3cba778403ffc4af54c452581339930d11933e6aa1"
   },
+  "TauCetiRoadmap/CombinatorialDiscrepancy": {
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
+   "path": "TauCetiRoadmap/CombinatorialDiscrepancy/README.md",
+   "sha256": "09f6140361a7ac9c581b2aa254915be0ef6b7c6fa7ff27d0ae9bbf73534621ff"
+  },
   "TauCetiRoadmap/CombinatorialHeegaardFloer": {
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
    "path": "TauCetiRoadmap/CombinatorialHeegaardFloer/README.md",
@@ -939,6 +949,11 @@
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
    "path": "TauCetiRoadmap/CongruenceSpectralGap/README.md",
    "sha256": "6b77e1e21618b94f4ae2270b1331a6b6a0da823ddd794e1e2e383bc6711fdc72"
+  },
+  "TauCetiRoadmap/ConjugatePriorsAndPosteriorUpdates": {
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
+   "path": "TauCetiRoadmap/ConjugatePriorsAndPosteriorUpdates/README.md",
+   "sha256": "89ccfb686310f1224a48256d1ab64da96dcad18b1e1ab21e7b280ded7bb28fde"
   },
   "TauCetiRoadmap/ConstructiveFieldTheoryPhi4": {
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
@@ -1410,6 +1425,11 @@
    "path": "TauCetiRoadmap/EquivariantIntersectionTheory/README.md",
    "sha256": "9c05538fe1c667288e1b48471681b404e99bfc957bd8165b9645bf773ee70b01"
   },
+  "TauCetiRoadmap/EquivariantLayersAndConvolutionalNetworks": {
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
+   "path": "TauCetiRoadmap/EquivariantLayersAndConvolutionalNetworks/README.md",
+   "sha256": "0a9e9ecb0264ca341ea695395270d3db6d2efff0ff6c1fe60c5bbd6b105de8d7"
+  },
   "TauCetiRoadmap/ErdosProgressionPowers": {
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
    "path": "TauCetiRoadmap/ErdosProgressionPowers/README.md",
@@ -1469,6 +1489,11 @@
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
    "path": "TauCetiRoadmap/ExoticMonoidalStructuresAndAbstractAutomorphicity/README.md",
    "sha256": "49b72f6368129b77ebca88623eb66b1696d7fafe7a6f807cb9d2b342dcc540ae"
+  },
+  "TauCetiRoadmap/ExpanderCodes": {
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
+   "path": "TauCetiRoadmap/ExpanderCodes/README.md",
+   "sha256": "e5664059988f7d3790b1a90d48fb7a0e4e7a503a4970dee8728f317d43c83bb2"
   },
   "TauCetiRoadmap/ExpanderConstructions": {
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
@@ -1664,6 +1689,11 @@
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
    "path": "TauCetiRoadmap/FormalConnectionsOpers/README.md",
    "sha256": "a71749f6b4ce721f81a70d40b3d943ff4a498590c3f14f240b6d71fec10f8606"
+  },
+  "TauCetiRoadmap/FormalLagrangeInversion": {
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
+   "path": "TauCetiRoadmap/FormalLagrangeInversion/README.md",
+   "sha256": "cfd2b374cad4e9c5e1c17c060b61ec7a7a7a6c0148d535b243276786008c1173"
   },
   "TauCetiRoadmap/FormalLaurentPuiseux": {
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
@@ -1950,6 +1980,11 @@
    "path": "TauCetiRoadmap/GraphReconstruction/README.md",
    "sha256": "63f3156694294b57550ab512a8f8b9bb4ecc5a8a62dea54adcf1013f66418d0c"
   },
+  "TauCetiRoadmap/GraphSearchStructure": {
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
+   "path": "TauCetiRoadmap/GraphSearchStructure/README.md",
+   "sha256": "7e007bc83013bd2c5cffe820144539a1ed5185e5f9c52ad23642f5457962a97c"
+  },
   "TauCetiRoadmap/GraphSpectra": {
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
    "path": "TauCetiRoadmap/GraphSpectra/README.md",
@@ -2034,6 +2069,11 @@
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
    "path": "TauCetiRoadmap/HabiroRings/README.md",
    "sha256": "b8f82811f34a173015da962f434e41079faf8b799acbc0c2df653e62f84129d5"
+  },
+  "TauCetiRoadmap/HadamardProductsAndDFiniteSeries": {
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
+   "path": "TauCetiRoadmap/HadamardProductsAndDFiniteSeries/README.md",
+   "sha256": "566225c2c262913922ebb15b83da8ee1f408a28ee961febb5664ee6d2720db9f"
   },
   "TauCetiRoadmap/HalfIntegralWeightModularForms": {
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
@@ -2219,6 +2259,16 @@
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
    "path": "TauCetiRoadmap/HypergeometricMotives/README.md",
    "sha256": "cc701b0a445da8e1b300a7f7eddccb4609a245d6555768bfd21cd1e0439d0a52"
+  },
+  "TauCetiRoadmap/HypergeometricTermsAndCreativeTelescoping": {
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
+   "path": "TauCetiRoadmap/HypergeometricTermsAndCreativeTelescoping/README.md",
+   "sha256": "adbf437cbc3ffa2a7ca7d9b581e2c508a40c259bb0f729ed68f4c24e2b1963ec"
+  },
+  "TauCetiRoadmap/HypergradientsAndBilevelOptimization": {
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
+   "path": "TauCetiRoadmap/HypergradientsAndBilevelOptimization/README.md",
+   "sha256": "d7fa2f6429d9f9cc6c8dc8799277af4c2645d23dc72fe80065c23995357ba3bc"
   },
   "TauCetiRoadmap/IgusaVarietiesAndTorsionConcentration": {
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
@@ -2435,6 +2485,11 @@
    "path": "TauCetiRoadmap/KernelsAndSpectralMethods/README.md",
    "sha256": "066d9010f39fe8ef60ffd12f0b57c2dd56fbca0067e6c87eebe7558af20fdf17"
   },
+  "TauCetiRoadmap/KestenAmenabilityAndSpectralRadius": {
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
+   "path": "TauCetiRoadmap/KestenAmenabilityAndSpectralRadius/README.md",
+   "sha256": "b05bbcd66a33457f3967f077e9f36e9eeefe25415a89acc2a459244de1e3e51c"
+  },
   "TauCetiRoadmap/KestenStigumAndCriticalBranching": {
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
    "path": "TauCetiRoadmap/KestenStigumAndCriticalBranching/README.md",
@@ -2569,6 +2624,11 @@
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
    "path": "TauCetiRoadmap/LinearAlgebraMethodInCombinatorics/README.md",
    "sha256": "09488a65da94dd052920bd1a92c4798a2b0ef20266370606cfb6d8d1ccc61c4e"
+  },
+  "TauCetiRoadmap/LinearAutoencodersAndPCA": {
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
+   "path": "TauCetiRoadmap/LinearAutoencodersAndPCA/README.md",
+   "sha256": "8ffebe3d24cbcfbae63239b1f8ff407aa8d2c27d72a64f52a8c5505764813e5b"
   },
   "TauCetiRoadmap/LinearFormsInLogarithms": {
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
@@ -2740,6 +2800,11 @@
    "path": "TauCetiRoadmap/MarkovChainMixing/README.md",
    "sha256": "640ddb107754569ee4d73d30811ade40cdb8558412a276fd6f3d7c693de16667"
   },
+  "TauCetiRoadmap/MarkovChainMonteCarloGuarantees": {
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
+   "path": "TauCetiRoadmap/MarkovChainMonteCarloGuarantees/README.md",
+   "sha256": "5210715a7b1d99b83837d71cdd5e36ec4642d8b09343752d7cfc9ee00252f18b"
+  },
   "TauCetiRoadmap/MarkovChainsAndRenewal": {
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
    "path": "TauCetiRoadmap/MarkovChainsAndRenewal/README.md",
@@ -2885,6 +2950,16 @@
    "path": "TauCetiRoadmap/ModalLogicCompleteness/README.md",
    "sha256": "d3e2c0cbb85b98f40bf23f9b61102f9a7545cb378e0fdc400f5ace0fed1d9dfd"
   },
+  "TauCetiRoadmap/ModelCategoryTheory": {
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
+   "path": "TauCetiRoadmap/ModelCategoryTheory/README.md",
+   "sha256": "9a51f340beb4c719ed18aa424677492aa4b0d05cbf7f324e41d9533934d21c7d"
+  },
+  "TauCetiRoadmap/ModelCategoryTheory/AccessibleLimits": {
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
+   "path": "TauCetiRoadmap/ModelCategoryTheory/AccessibleLimits/README.md",
+   "sha256": "7658f5b0bb1e0dfc6c8adadbc026e19c01bc2ece57cdb810237d0a8b478e5b77"
+  },
   "TauCetiRoadmap/ModpRepresentationsOfGL2OverLocalFields": {
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
    "path": "TauCetiRoadmap/ModpRepresentationsOfGL2OverLocalFields/README.md",
@@ -3004,6 +3079,11 @@
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
    "path": "TauCetiRoadmap/MultiquadraticPartII/README.md",
    "sha256": "06a814521e84036cde1719a9d77cd6d18b83630160b746e2348fb364cde77b69"
+  },
+  "TauCetiRoadmap/NBodyProblemAndCentralConfigurations": {
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
+   "path": "TauCetiRoadmap/NBodyProblemAndCentralConfigurations/README.md",
+   "sha256": "a665d95997daa837f5156d93a5300b08d9d8538d3b1704a35e12f1c5dafa221b"
   },
   "TauCetiRoadmap/NashBlowups": {
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
@@ -3306,9 +3386,9 @@
    "sha256": "7cfd78246b41372cb7707c4a163192f052acd240c19237de114c9d81cdbfd532"
   },
   "TauCetiRoadmap/PadicExtensionFamilies": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/PadicExtensionFamilies/README.md",
-   "sha256": "5164bca5e21350fb8d561057e4ea78b8396316a69a17fa9cd3a02b83d11ed62c"
+   "sha256": "dac40cd439056a86cdf0501d2479d4e87bc7bcb474704b5f01e5711bc31f893c"
   },
   "TauCetiRoadmap/PadicFamilies": {
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
@@ -3389,6 +3469,11 @@
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
    "path": "TauCetiRoadmap/ParametricApproximationAndModelReduction/README.md",
    "sha256": "4329f634fd18eba1e283ee9fc48f4736afd606bda3b3776d0bc5de1091dc49c5"
+  },
+  "TauCetiRoadmap/PartitionFunctionAsymptotics": {
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
+   "path": "TauCetiRoadmap/PartitionFunctionAsymptotics/README.md",
+   "sha256": "09749efcff15d1962277c48bea6bb4c9eef717fce794bec455d1969f5581e30f"
   },
   "TauCetiRoadmap/PeckOrdersAndGaussianUnimodality": {
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
@@ -3729,6 +3814,11 @@
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
    "path": "TauCetiRoadmap/QuasiRiemannHypothesis/README.md",
    "sha256": "76d39c230b213bb80ca346cb48e956763c6b7e3ba371a1bd5f20df8e184c2268"
+  },
+  "TauCetiRoadmap/QuasirandomGraphs": {
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
+   "path": "TauCetiRoadmap/QuasirandomGraphs/README.md",
+   "sha256": "733ca28ba621d1ef948c50c7dcd6b074fecba5007edb7aac33ea12379671837b"
   },
   "TauCetiRoadmap/QuasiregularMaps": {
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
@@ -4471,134 +4561,134 @@
    "sha256": "143c77cd883527b91501a7a74ac0e2bae80e087e10954425a4e8be0bfe6985b1"
   },
   "TauCetiRoadmap/ShortGRH": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/README.md",
-   "sha256": "2385248c67fdfc165e8023d7a2b9bc325fd9e40a13a4b9a31ab2c96c3f876a5b"
+   "sha256": "2785a886c23e10b6e2a910809dddb85bb5a1605698f70e5fd710c1034dafa453"
   },
   "TauCetiRoadmap/ShortGRH/AbelianSchemesWithThetaStructuresAndTheirCohomology": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/AbelianSchemesWithThetaStructuresAndTheirCohomology/README.md",
-   "sha256": "cc0dbc387e0c06a497b4d4ee03256c3cba87c8efc3b8dfea79cf3f4c47416b43"
+   "sha256": "6eb95f0b728b4435a49aedf177e86e710750fb05c476a591e1a8b536b6f8d4de"
   },
   "TauCetiRoadmap/ShortGRH/AdelicUnitaryGroupsAndAlgebraicModularForms": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/AdelicUnitaryGroupsAndAlgebraicModularForms/README.md",
-   "sha256": "b0832dfa96c39cae8d583a18dd22fa954fd5125d6bb1ab3f3f7121a25a15f80f"
+   "sha256": "4440d4e38e55f9057092f29bc70b329d97c89924544e63c664caaf0ebd62fe0e"
   },
   "TauCetiRoadmap/ShortGRH/AuxiliaryAlgebraAndAnalysisForThetaLifts": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/AuxiliaryAlgebraAndAnalysisForThetaLifts/README.md",
-   "sha256": "f703da0380fb5dd6c8105906abbdcbcc6632f8f9b6ea130172b840f09462774e"
+   "sha256": "9f0ab35695de8cb981b4293105687318057b3a1fc5c175aaead95fcd70aed58d"
   },
   "TauCetiRoadmap/ShortGRH/CohomologyOfFunctorsOnTestRings": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/CohomologyOfFunctorsOnTestRings/README.md",
-   "sha256": "aa670ba23e93b73fb8a1b2f737288d9f39f131a9c188e4052971593ccf0aa645"
+   "sha256": "e90ba67978b264e6390890b4119bc4b06190983b1301bd860ce73ea73dd66cef"
   },
   "TauCetiRoadmap/ShortGRH/CompositeThetaLiftsAndShortForms": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/CompositeThetaLiftsAndShortForms/README.md",
-   "sha256": "d66f89143920cd8970b6d190cfa042ffed1c4d2de3d7db410091e4b4c16e8dc2"
+   "sha256": "f67864d8c3878c3771432454e7ff885fcbd381ae4dc4be8b92271878fa849990"
   },
   "TauCetiRoadmap/ShortGRH/CongruencesOfTwistedThetaLifts": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/CongruencesOfTwistedThetaLifts/README.md",
-   "sha256": "a5e67931716c194123465352fb35013db41c4104978be77119479df75bae7e06"
+   "sha256": "cd9d2ab53e727bda52e86bdcf42fde61bc635cd4f575095b8b02402e228f3c85"
   },
   "TauCetiRoadmap/ShortGRH/CrystallineRepresentationsAndKisinModules": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/CrystallineRepresentationsAndKisinModules/README.md",
-   "sha256": "9af7ed693bd905121b04cd26a6ef46e338cec660ad261aab1cc4be6547043417"
+   "sha256": "1415bcb18406275547daafa70a15f4758214933049cd3a99be10e7085383ac5c"
   },
   "TauCetiRoadmap/ShortGRH/DeterminantsOfThetaLiftChains": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/DeterminantsOfThetaLiftChains/README.md",
-   "sha256": "7d78fd5447583e02f5c3ce8036bf613df074bc9471a175b5566e4501f4876470"
+   "sha256": "7bf9634890ad76e13b99545ec8b57037a6ffc312881952fe8a7adfe1c00027a7"
   },
   "TauCetiRoadmap/ShortGRH/DivisibilityOfThetaDerivatives": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/DivisibilityOfThetaDerivatives/README.md",
-   "sha256": "0e2b4f96ae36d2867182352aa6d9d7032d2329a02eabb2960071d350736b05b1"
+   "sha256": "846d154f759739c532485d54a24b0986a32a1f32e47601e9f7174dc02d4959c9"
   },
   "TauCetiRoadmap/ShortGRH/GaloisRepresentationsOfUnitaryEigenforms": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/GaloisRepresentationsOfUnitaryEigenforms/README.md",
-   "sha256": "7a65adf7d3393f6c8e91c85cce1f8e046aa22f335adc66efa394a4f3ccd1fc45"
+   "sha256": "142d584ef8a9dca2a6045c2e2f28a77ff52bd27a5254312e3f73394d9b27bd4f"
   },
   "TauCetiRoadmap/ShortGRH/HolomorphicDiscreteSeriesOfUnitaryGroups": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/HolomorphicDiscreteSeriesOfUnitaryGroups/README.md",
-   "sha256": "ab80eea8f6f9de430d3ed55338635d9be6c3435eb562c208b5db93be09624891"
+   "sha256": "abcec62455991fc2efbe34ae573b0d13514ec3cbbc3dc1c29e9eb0e1af3cf88a"
   },
   "TauCetiRoadmap/ShortGRH/IdelicReciprocityCountsAndCyclotomicClassGroups": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/IdelicReciprocityCountsAndCyclotomicClassGroups/README.md",
-   "sha256": "0af53ff69abfd24f372bb09349e7aa521a341883c61fd69e3d4b44a029fa9592"
+   "sha256": "9c934abcb9fd0eac62168b51cde01436c82ddbb8f327a371cfbcf19bcbc7739b"
   },
   "TauCetiRoadmap/ShortGRH/IntegralRepresentationsOfGeneralLinearGroups": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/IntegralRepresentationsOfGeneralLinearGroups/README.md",
-   "sha256": "03c02fc40f9f1abc65b7ec5c75fee6e97a8b65b8e14b9f02050fe67f34d161d6"
+   "sha256": "3faabde1374dd9e879b295258fb9984a02382f2f22993984a3ae11de135018fb"
   },
   "TauCetiRoadmap/ShortGRH/NormsOfThetaLiftsAndExchangeIdentities": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/NormsOfThetaLiftsAndExchangeIdentities/README.md",
-   "sha256": "eb77295e80e9206daf5e1ce573bc428a763d61b438d234d7ba7eaa056744fe0b"
+   "sha256": "71b630c07be54a2b4575c38d45106d1a9d04e8092a86211c08f35c767fb79508"
   },
   "TauCetiRoadmap/ShortGRH/OneSidedPrimeSumBoundsAndAdmissibleData": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/OneSidedPrimeSumBoundsAndAdmissibleData/README.md",
-   "sha256": "511fbf366793ae7d955369c813d50e59046595593726f24a1370c448cf30b453"
+   "sha256": "f612f4ea726fd58eaa395e7a335b4625ea0a3dcd1e08f97cd7521b2c0593cd63"
   },
   "TauCetiRoadmap/ShortGRH/PadicComparisonForFunctorCohomology": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/PadicComparisonForFunctorCohomology/README.md",
-   "sha256": "8dd78772a2915798c3fd66b3f67deb5a213ef28526ed840443160e119df6bb97"
+   "sha256": "f57d79c4b71fa12584b49f76201e074cfa4c0fbad4218a8ae68c3b594e2a18af"
   },
   "TauCetiRoadmap/ShortGRH/PairsOfFramesAtOnePlace": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/PairsOfFramesAtOnePlace/README.md",
-   "sha256": "d252491eb766a63c43fcd956796c389b98e38ea61b2df47c58a64edb16e13e4e"
+   "sha256": "2ac619a2c8364e6e89986a56a57922afd62c25fbf264a895fb45838ccaa20dd6"
   },
   "TauCetiRoadmap/ShortGRH/RemainingAndMainTermsOfSecondMoments": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/RemainingAndMainTermsOfSecondMoments/README.md",
-   "sha256": "eebe97093ca2cf05aa3c72c7f528eebf6ec523508525288775dcef0a57750399"
+   "sha256": "52e774887d81de68deb8ff1f3d183da159a4d80888eed34ae66f11b5941f8d5d"
   },
   "TauCetiRoadmap/ShortGRH/SecondMomentsOfPoincareSeries": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/SecondMomentsOfPoincareSeries/README.md",
-   "sha256": "9d495edec1edfe9949976c36586de4f693d4609a27cf41197c40d250bd56a71a"
+   "sha256": "286897a6f6c9a763ecff26e8369da6a3c0c539269992e6ba9d570b704c7f2cb3"
   },
   "TauCetiRoadmap/ShortGRH/SelmerBoundsForAnticyclotomicTwists": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/SelmerBoundsForAnticyclotomicTwists/README.md",
-   "sha256": "ea3ff053baad5363f53bf9844fe28178cdaf627e195e5c0efd1f38ed896eeed7"
+   "sha256": "5300f283c7d9572a4f33faf98c0f293d44055dcbd8470e52dd1e47cec92ca36f"
   },
   "TauCetiRoadmap/ShortGRH/SiegelWeilAndRallisFormulasOnUnitaryGroups": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/SiegelWeilAndRallisFormulasOnUnitaryGroups/README.md",
-   "sha256": "4a34ecd75985043a631fb1d0c29cd253e408405bd5cbc15cb64165484609156e"
+   "sha256": "f10d3ec485d624db1653e7474c4383d8964d50e4691f04a48843f93eede87b04"
   },
   "TauCetiRoadmap/ShortGRH/ThetaFunctionsAndUnitsOfCMLattices": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/ThetaFunctionsAndUnitsOfCMLattices/README.md",
-   "sha256": "38536a1ee350595724a3905164341814d18c461ed50fee85c5665e16b91ec687"
+   "sha256": "c90d093765237877c8fbece43ab6559b074cb01a0c5a94904e033070a44e53bd"
   },
   "TauCetiRoadmap/ShortGRH/ThetaLiftChainsAndTheSeesawIdentity": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/ThetaLiftChainsAndTheSeesawIdentity/README.md",
-   "sha256": "86a509e5eafa946b4174a3985b1665608ef4c7b9ae3406ad967842e133f278db"
+   "sha256": "0a65516ec989428a3ab5aeab2e75c521592e12a02d4609d99be86cd9c1a2babb"
   },
   "TauCetiRoadmap/ShortGRH/WeilRepresentationsOnBanachSpacesOfData": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/WeilRepresentationsOnBanachSpacesOfData/README.md",
-   "sha256": "8500186e22fd619ae0bb086c9e5593f66cefd78a3e9029a3847a60af6dfb90bc"
+   "sha256": "a3911170f5e525279316c5678d821b4ea97f8d1fcccb33aa90aac6e1a5d54cb7"
   },
   "TauCetiRoadmap/ShortGRH/ZeroFreeRegionsAndPrimesInShortWindows": {
-   "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
    "path": "TauCetiRoadmap/ShortGRH/ZeroFreeRegionsAndPrimesInShortWindows/README.md",
-   "sha256": "3e0cf5bed45c41258ac30725b08442d4eaf54c8c0056cdcd2793b949febcc0d1"
+   "sha256": "408dd4926ecb4a6ea14f67d80e9acd8350248543b6e6c453a1d686037dcaea75"
   },
   "TauCetiRoadmap/SidonSetsAndLinearEquations": {
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
@@ -4935,6 +5025,11 @@
    "path": "TauCetiRoadmap/StiffStabilityDAEsAndGeometricIntegration/README.md",
    "sha256": "aa5d859d61a0ed8b6c43ec8143e24c9ef6a24b38633128107cd1cdc30f572e2d"
   },
+  "TauCetiRoadmap/StirlingLahAndBellNumbers": {
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
+   "path": "TauCetiRoadmap/StirlingLahAndBellNumbers/README.md",
+   "sha256": "26b5828fb35ed04bc2f1a90c5cbe5b1f23353f4218dceab378b6f4044d77862f"
+  },
   "TauCetiRoadmap/StochasticApproximationAveraging": {
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
    "path": "TauCetiRoadmap/StochasticApproximationAveraging/README.md",
@@ -4999,6 +5094,11 @@
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
    "path": "TauCetiRoadmap/SurfaceGroupCharacterVarieties/README.md",
    "sha256": "11752225da8cac819c0cba342425e7a13327d8b461cfbf92d7981af9f26b305b"
+  },
+  "TauCetiRoadmap/SymbolicMethodAndCombinatorialClasses": {
+   "commit": "4ee38b4199601be7c5f446f2b091545cde29ba77",
+   "path": "TauCetiRoadmap/SymbolicMethodAndCombinatorialClasses/README.md",
+   "sha256": "1ef5a9352022d67018bf59948204395f4d9e7c24c3ac7b5c0c77e2c120a0be32"
   },
   "TauCetiRoadmap/SymmetricChainDecompositions": {
    "commit": "d81561c52bd944b76cef2e411416bfb4a127ca1f",
