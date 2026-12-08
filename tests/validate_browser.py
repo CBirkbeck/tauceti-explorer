@@ -1,6 +1,7 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 import json,math,re,time,sys,tempfile
+import overview_checks
 REPO=Path(__file__).resolve().parents[1]
 ROOT=Path(tempfile.mkdtemp(prefix='tauceti-browser-'))
 url=next((arg for arg in sys.argv[1:] if not arg.startswith('--')),(REPO/'index.html').as_uri())
@@ -143,6 +144,8 @@ PLANET_MATH='.landmark-description, .blueprint-node .md-content'
 # A planet whose roadmap names it by a formula: typeset mathematics, drawn under a short plain name.
 FORMULA_JS=r"""item=>/\\|\$|\^|_\{/.test(item.title||'')&&item.description===item.sourceExcerpt
    &&/\\\(|\\\[|\$/.test(item.description||'')&&TauExplorer.presentation.landmarkTitle(item)!==item.title"""
+# A formula typeset rather than collapsed: wide enough, and as tall as its lower-case letters at least (half its font size).
+MATH_TYPESET="e => { const b=e.getBoundingClientRect(); return b.width>30 && b.height>=parseFloat(getComputedStyle(e).fontSize)*.5; }"
 # A planet whose only reading is its roadmap's bibliography: nothing cited for the topic or its layer.
 ROADMAP_READING_JS=r"""item=>{const refs=TauExplorer.references.forLandmark(item);return !refs.direct.length&&!refs.layer.length&&refs.roadmap.length>0}"""
 
@@ -182,10 +185,20 @@ def pick_formula_planet(page):
  return pick_planet(page, FORMULA_JS, FORMULA_PLANET, ROADMAP_READING_JS)
 
 
+# A planet of a roadmap whose README the page carries, where a citation's line and passage are checked offline: the pages
+# read the README of a roadmap the Progress page added since the snapshot from GitHub, as they read a proposed one's.
+CARRIED_JS="item=>!!(TauExplorer.data.roadmaps.find(r=>r.id===item.roadmapId)||{}).readme"
+
+
+def both(*conditions):
+ """A JavaScript predicate on a landmark that holds when each of `conditions` does."""
+ return "item=>"+"&&".join("(%s)(item)"%condition for condition in conditions)
+
+
 def pick_reading_planet(page):
- """A planet with roadmap-level reading only, a formula planet while there is one. The promotions
- waiting from 2026-10-09 take over the campaign layers of the last formula planets that had it."""
- return pick_planet(page, ROADMAP_READING_JS, FORMULA_PLANET, FORMULA_JS)
+ """A planet with roadmap-level reading only, a formula planet while there is one, of a roadmap whose README the page
+ carries. The promotions waiting from 2026-10-09 take over the campaign layers of the last formula planets that had it."""
+ return pick_planet(page, both(ROADMAP_READING_JS, CARRIED_JS), FORMULA_PLANET, FORMULA_JS)
 
 
 def recorded_reading(page, planet_id):
@@ -246,13 +259,21 @@ def run_reference_checks(page,browser):
 
  # An explicit paper in a TauCeti target belongs to that topic, not to every
  # target in the roadmap. Its public paper link and local source stay separate.
- topic='tauceti:TauCetiRoadmap/CombinatorialHeegaardFloer#milestone-g-7::landmark:k-u-k-1csrgny'
- page.evaluate("TauExplorer.openStage('tauceti:TauCetiRoadmap/CombinatorialHeegaardFloer#milestone-g-7')");page.wait_for_timeout(700)
- open_planet(page,topic)
+ # The target comes from the data, the pinned one while it lasts: CombinatorialHeegaardFloer's Milnor conjecture went
+ # with that roadmap's old layers once the atlas showed Tau Ceti's rewritten roadmaps with their current ones (2026-12-08).
+ PAPER=r"(?<=\]\()https?:\/\/[^\s)]+"
+ topic=pick_planet(page,both(CARRIED_JS,r"""item=>{const r=TauExplorer.data.roadmaps.find(x=>x.id===item.roadmapId);
+  return r.origin==='tauceti'&&TauExplorer.references.forLandmark(item).direct.some(e=>/%s/.test(e.text||''));}"""%PAPER),
+  'tauceti:TauCetiRoadmap/CombinatorialHeegaardFloer#milestone-g-7::landmark:k-u-k-1csrgny')
+ record('The atlas draws a Tau Ceti target with its own paper citation',bool(topic))
+ cited_paper=page.evaluate(r"""id => { const e=TauExplorer.references.forLandmark(TauExplorer.landmarks.find(x=>x.id===id)).direct.find(e=>/%s/.test(e.text||''));
+  return {text:e.text,url:e.text.match(/%s/)[0],title:TauExplorer.data.roadmaps.find(r=>r.id===TauExplorer.landmarks.find(x=>x.id===id).roadmapId).title}; }"""%(PAPER,PAPER),topic['id'])
+ page.evaluate("id => TauExplorer.openStage(id)",topic['stageId']);page.wait_for_timeout(700)
+ open_planet(page,topic['id'])
  direct=page.locator('.planet-references [data-reference-scope="direct"]')
- record('A TauCeti mathematical target exposes its explicit topic reference',direct.locator('h4').inner_text()=='For this topic' and 'Milnor conjecture' in direct.inner_text() and direct.locator('a[href="https://arxiv.org/abs/1011.5265"]').count()==1 and reference_sources_are_exact(page,topic))
+ record('A TauCeti mathematical target exposes its explicit topic reference',direct.locator('h4').inner_text()=='For this topic' and plain(cited_paper['text'])[:40] in plain(direct.inner_text()) and direct.locator('a[href="%s"]'%cited_paper['url']).count()>=1 and reference_sources_are_exact(page,topic['id']))
  direct.locator('.reference-source').first.click()
- record('TauCeti topic citation opens its preserved roadmap passage',page.locator('#reader[open]').is_visible() and 'Milnor conjecture' in page.locator('#reader-body').inner_text() and 'Combinatorial' in page.locator('#reader-title').inner_text())
+ record('TauCeti topic citation opens its preserved roadmap passage',page.locator('#reader[open]').is_visible() and plain(cited_paper['text'])[:40] in plain(page.locator('#reader-body').inner_text()) and page.locator('#reader-title').inner_text()==cited_paper['title'])
  page.locator('#close-reader').click()
 
  # Promotions take over the layers of pinned examples (AInfCohomology:AI.0 and AbelianSchemesAndArithmeticModuli:A1
@@ -345,6 +366,29 @@ def legend_matches_map_encoding(page):
   return !!blank&&!!done&&blankNode.hasProgress===false&&doneNode.progress===100&&blank.getAttribute('fill')==='#0b1016'&&blank.getAttribute('stroke')==='#6f7f8c'&&done.getAttribute('fill')===doneNode.accent&&doneNode.accent==='#f7f3e9'
    &&keys.includes('No progress data')&&keys.includes('Not started')&&keys.includes('Complete')&&!!document.querySelector('.progress-legend .none')&&d.constellations.filter(n=>!n.hasProgress).every(n=>!groupColours.includes(n.accent.toLowerCase()));
  }""")
+# The sector names drawn over roadmap points: only a fallback name may lie over them (src/graph.js, renderLabels), and it
+# takes no pointer, so that a point under it is hovered and clicked as anywhere else; with one such point, for the check
+# that does so. From the Tau Ceti website's copy of this suite, which met the same on its own atlas.
+OVER_POINTS="""() => { const names=Array.from(document.querySelectorAll('.tau-layer-label .tau-label-field, .tau-layer-label .tau-label-galaxy'));
+ const points=Array.from(document.querySelectorAll('.tau-constellation[data-node-id] .tau-beacon')).map(b=>{const r=b.getBoundingClientRect();
+  return {id:b.closest('[data-node-id]').getAttribute('data-node-id'),x:r.left+r.width/2,y:r.top+r.height/2,w:r.width};}).filter(p=>p.w>0);
+ const problems=[];let spot=null,fallbacks=0,covered=0,taken=0;
+ for(const e of names){ const id=e.getAttribute('data-label-for'),t=e.querySelector('text').getBoundingClientRect(),fallback=e.classList.contains('is-fallback');
+  const takes=getComputedStyle(e.querySelector('rect')).pointerEvents!=='none';
+  const under=points.filter(p=>p.x>t.left+1&&p.x<t.right-1&&p.y>t.top+1&&p.y<t.bottom-1);
+  if(fallback){fallbacks++;if(takes)problems.push({first:id,second:'takes the pointer'});}
+  else if(under.length)problems.push({first:id,second:'point '+under[0].id});
+  if(fallback)for(const p of under){const top=document.elementFromPoint(p.x,p.y);covered++;
+   if(top&&top.closest('.tau-label'))problems.push({first:id,second:'takes the pointer over point '+p.id});
+   else if(!spot&&top&&top.closest('[data-node-id]')?.getAttribute('data-node-id')===p.id)spot={id:p.id,x:p.x,y:p.y};
+   if(top&&top.closest('.tau-label'))taken++;}
+ }
+ window.__tauTestCaptionCollisions=problems; return {clean:!problems.length,fallbacks,covered,taken,spot}; }"""
+# The categories in view (fields, and galaxies of undivided categories) by number of roadmaps, largest first, and those named.
+LARGEST="""() => { const u=TauExplorer.getUniverse();
+ const wanted=[...u.fields.filter(f=>f.labelVisible),...u.galaxies.filter(g=>g.headingVisible&&!g.fieldId)].sort((a,b)=>b.count-a.count||(a.id<b.id?-1:1)).map(n=>n.id);
+ const drawn=Array.from(document.querySelectorAll('.tau-label-field, .tau-label-galaxy')).map(e=>e.getAttribute('data-label-for'));
+ return {wanted,drawn}; }"""
 def center_on(page,node_id):
  # Pan, without zooming, so that the node is in the middle of the chart.
  page.evaluate("id => { const g=TauExplorer.graph,n=TauExplorer.getUniverse().byId.get(id); g.svg.interrupt(); g.svg.call(g.zoom.translateTo,n.x,n.y); }",node_id);page.wait_for_timeout(400)
@@ -356,7 +400,12 @@ def check_overview(page,scope,touch=False):
  page.evaluate("TauExplorer.navigate({view:'all',id:null,layer:null,selected:null,origin:'all',activity:'all',unmapped:true,references:false})");page.wait_for_timeout(700)
  d=debug(page)
  record(scope+' universe holds every galaxy, roadmap, layer and planet',d['layout']=='universe' and d['counts']['galaxies']==BUILD['areasWithRoadmaps'] and d['counts']['constellations']==BUILD['roadmaps'] and d['counts']['stars']==BUILD.get('mathematicalStars',1594)-BUILD.get('sourceRefinements',0) and (d['counts']['planets']>=3440-BUILD.get('hiddenPlanets',0) if PLANETS else d['counts']['planets']==0))
- record(scope+' overview resolves no stars or planets and stays light',d['visible']['resolved']==0 and d['visible']['stars']==0 and d['visible']['planets']==0 and d['rendered']<600)
+ # Light: nothing below a roadmap is drawn, each roadmap in view a point and each name shown one more (overview_checks.light,
+ # which says why a fixed count no longer fits).
+ drawn=page.evaluate("""() => { const c=document.querySelector('#graph'),labels=[...c.querySelectorAll('.tau-layer-label g')];
+  return {points:c.querySelectorAll('.tau-layer-constellation g.tau-constellation').length,groups:c.querySelectorAll('.tau-layer-constellation g').length,
+          labels:labels.length,deep:labels.filter(g=>/\\btau-label-(?:star|planet|card|moon)\\b/.test(g.getAttribute('class')||'')).length}; }""")
+ record(scope+' overview resolves no stars or planets and stays light',overview_checks.light(d['visible'],d['rendered'],drawn))
  # A phone shows part of the map at desktop scale: every roadmap in view,
  # and none outside it, is drawn as a point.
  in_view=page.evaluate("() => { const g=TauExplorer.graph,t=g.transform,k=t.k,r=g.visibleRect(.15); return TauExplorer.getUniverse().constellations.filter(c=>c.x+c.r+40/k>r.x&&c.x-c.r-40/k<r.x+r.w&&c.y+c.r+40/k>r.y&&c.y-c.r-40/k<r.y+r.h).length; }")
@@ -385,8 +434,35 @@ def check_overview(page,scope,touch=False):
            named:named.length,cased:named.every(d=>d.lines[0]===d.lines[0].toUpperCase()&&(d.lines.length===1||!code(d.id)||d.lines.includes(code(d.id))))}; }""")
   large=box['width']>=600 and box['height']>=400
   allowed=math.ceil(named['wanted']*.34) if large else named['wanted']-min(named['wanted'],3)
+  # Without overlap: no name lies over another name, over a planet's or a star's disc, or behind the corner controls or
+  # the progress card (labels_are_clean). A category's name that finds no spot in view clear of the roadmaps' points lies
+  # over them as a fallback rather than wait (src/graph.js, renderLabels: from 2026-11, as the map passed a thousand
+  # roadmaps, Number Theory and Algebraic Geometry, the largest sectors, went unnamed); on a chart only one name in
+  # 90,000 square pixels does so, and at least three, the largest sectors' first (OVER_POINTS).
   record(scope+' overview names each arXiv category once, in capitals over its identifier, without overlap',
          named['categories'] and named['cased'] and named['named']>=(3 if large else 0) and named['drawn']>=named['wanted']-allowed and labels_are_clean(page) and names_are_unique(page))
+  over=page.evaluate(OVER_POINTS)
+  record(scope+' a category name lies over roadmap points only as a fallback, and then takes no pointer',
+         over['clean'] and over['fallbacks']<=max(3,int(box['width']*box['height']//90000)))
+  # The largest categories in view are always named, over points if need be: the two largest on a large chart, the
+  # largest on a phone's.
+  largest=page.evaluate(LARGEST);most=2 if large else 1
+  record(scope+' overview names its largest arXiv categories',len(largest['wanted'])>=most and all(i in largest['drawn'] for i in largest['wanted'][:most]))
+  if not touch and over['fallbacks']:
+   # The points under a fallback name are hovered and clicked as anywhere else: at none of them does the name take the
+   # pointer, and one of them, hovered and clicked, opens its roadmap.
+   spot=over['spot']
+   hovered=opened=False
+   if spot is not None:
+    page.mouse.move(5,5);page.wait_for_timeout(100);page.mouse.move(spot['x'],spot['y']);page.wait_for_timeout(300)
+    hovered=page.evaluate("TauExplorer.graph.hoveredId")==spot['id']
+    page.mouse.click(spot['x'],spot['y'])
+    try:page.wait_for_function("id => TauExplorer.getState().view==='roadmap' && TauExplorer.getState().id===id",arg=spot['id'],timeout=10000);opened=True
+    except Exception:opened=False
+    page.mouse.move(5,5)
+    page.evaluate("TauExplorer.navigate({view:'all',id:null,layer:null,selected:null,origin:'all',activity:'all',unmapped:true,references:false})");page.wait_for_timeout(700)
+    fit_all(page)
+   record(scope+' a roadmap point under a fallback name can be hovered and clicked',over['covered']>0 and over['taken']==0 and hovered and opened)
   record(scope+' named areas show their progress colours',named['faded']==0)
   # Every pull request landed for a Tau Ceti roadmap is a star round it (src/graph.js, drawLanded): the busiest roadmap
   # that is no umbrella's part holds as many stars as the Progress page counts for it, and the legend names them.
@@ -471,8 +547,10 @@ def check_fields(page):
   sectors=page.evaluate("TauExplorer.getUniverse().layout")=='sectors'
   record('Overview names each field above its areas, and the areas',len(d['fields'])>=2 and len(set(fields))==len(d['fields'])
          and (sectors or len(inside.intersection(shown))>=len(inside)-math.ceil(len(inside)*.1)))
-  # The field with the most areas: the campaign's algebraic number theory, the atlas's number theory.
-  field=max(d['fields'],key=lambda f:(len(f['galaxyIds']),f['id']))['id']
+  # The field with the most areas: the campaign's algebraic number theory, the atlas's number theory; the largest whose
+  # name takes the pointer, since a name lying over roadmap points as a fallback leaves the pointer to them.
+  pointable=set(page.evaluate("Array.from(document.querySelectorAll('.tau-label-field:not(.is-fallback)')).map(e=>e.getAttribute('data-label-for'))"))
+  field=max([f for f in d['fields'] if f['id'] in pointable] or d['fields'],key=lambda f:(len(f['galaxyIds']),f['id']))['id']
   label=page.locator('.tau-label-field[data-label-for="%s"]'%field)
   label.hover();page.wait_for_timeout(300)
   members=next(f['galaxyIds'] for f in d['fields'] if f['id']==field)
@@ -494,9 +572,10 @@ def check_fields(page):
  record('Named areas keep their progress colours closer in',faded==0)
  page.evaluate("TauExplorer.navigate({view:'all',id:null,layer:null,selected:null})");page.evaluate("TauExplorer.graph.fitAll(false)");page.wait_for_timeout(600)
 def check_hover_links(page):
- heading=page.locator('.tau-label-galaxy').first
+ # A heading that takes the pointer: one lying over roadmap points as a fallback leaves it to them (renderLabels).
+ heading=page.locator('.tau-label-galaxy:not(.is-fallback)').first
  heading.hover();page.wait_for_timeout(200)
- own=page.evaluate("() => { const id=document.querySelector('.tau-label-galaxy').getAttribute('data-label-for'); const routes=Array.from(document.querySelectorAll('.tau-route')); const mine=routes.filter(r=>r.dataset.sourceArea===id||r.dataset.targetArea===id); return mine.length>0&&mine.every(r=>Number(r.getAttribute('opacity'))>=.5)&&routes.filter(r=>!mine.includes(r)).every(r=>Number(r.getAttribute('opacity'))===0); }")
+ own=page.evaluate("() => { const id=document.querySelector('.tau-label-galaxy:not(.is-fallback)').getAttribute('data-label-for'); const routes=Array.from(document.querySelectorAll('.tau-route')); const mine=routes.filter(r=>r.dataset.sourceArea===id||r.dataset.targetArea===id); return mine.length>0&&mine.every(r=>Number(r.getAttribute('opacity'))>=.5)&&routes.filter(r=>!mine.includes(r)).every(r=>Number(r.getAttribute('opacity'))===0); }")
  page.mouse.move(5,5);page.wait_for_timeout(200)
  record('Hovering an area heading reveals only that area\'s routes',own and page.evaluate("Array.from(document.querySelectorAll('.tau-route')).every(e=>Number(e.getAttribute('opacity'))===0)"))
 def check_zoom_journey(page,scope):
@@ -655,10 +734,16 @@ def check_catalogue_selection(page,scope,touch=False):
  page.evaluate("TauExplorer.navigate({view:'all',id:null,layer:null,selected:null})");page.wait_for_timeout(500)
 def check_proposals(page):
  # The atlas since 2026-10-21: Tau Ceti's roadmaps, and each roadmap an open pull request to TauCetiRoadmap proposes.
- record('The atlas holds Tau Ceti\'s roadmaps and every placed proposed one',page.evaluate("""() => { const d=TauExplorer.data,p=d.proposals,tc=Object.keys(d.taucetiProgress.roadmaps);
-  const ids=new Set(d.roadmaps.map(r=>r.id)),u=TauExplorer.getUniverse();
-  return p.roadmaps.length>0 && d.roadmaps.length===tc.length+p.roadmaps.length && [...tc,...p.roadmaps].every(id=>ids.has(id)&&u.byId.has(id))
-   && d.roadmaps.filter(r=>r.origin==='proposed').length===p.roadmaps.length && p.unplaced.every(id=>!ids.has(id)); }"""))
+ # Which roadmaps break it, when one does: from 2026-10-30 it failed every run that reached it, and said nothing of which.
+ held=page.evaluate("""() => { const d=TauExplorer.data,p=d.proposals,tc=Object.keys(d.taucetiProgress.roadmaps);
+  const ids=new Set(d.roadmaps.map(r=>r.id)),u=TauExplorer.getUniverse(),listed=new Set([...tc,...p.roadmaps]);
+  const problems={neither:d.roadmaps.filter(r=>!listed.has(r.id)).map(r=>r.id),both:p.roadmaps.filter(id=>tc.includes(id)),
+   missing:[...listed].filter(id=>!ids.has(id)||!u.byId.has(id)),unplacedOnTheMap:p.unplaced.filter(id=>ids.has(id))};
+  const ok=p.roadmaps.length>0 && d.roadmaps.length===tc.length+p.roadmaps.length && [...tc,...p.roadmaps].every(id=>ids.has(id)&&u.byId.has(id))
+   && d.roadmaps.filter(r=>r.origin==='proposed').length===p.roadmaps.length && p.unplaced.every(id=>!ids.has(id));
+  return {ok,problems}; }""")
+ if not held['ok']:print(json.dumps({'proposals':held['problems']},indent=1),flush=True)
+ record('The atlas holds Tau Ceti\'s roadmaps and every placed proposed one',held['ok'])
  record('Proposed layers count in the headline, as not started',page.evaluate("""() => { const d=TauExplorer.data,c=d.taucetiProgress.counts,ids=new Set(d.proposals.roadmaps);
   const layers=d.stages.filter(s=>ids.has(s.owner));
   return layers.length>0 && c.proposed===layers.length && d.proposals.layers===layers.length
@@ -778,7 +863,10 @@ with sync_playwright() as p:
  if CAMPAIGN:
   page.evaluate("TauExplorer.openReader('ArithmeticKTheory')")
   page.locator('#close-reader').click()
- pinned_group='tauceti:TauCetiRoadmap/ReductiveGroups#layer-9-pinned-chevalleydemazure-group-schemes-over-ℤ'
+ # ReductiveGroups' layer on pinned Chevalley-Demazure group schemes, whose title reads like a procedural step but is
+ # mathematics. Found by its title: its id follows the README's heading, and changed (it lost its ℤ) once the atlas
+ # showed Tau Ceti's rewritten roadmaps with the layers they have now (2026-12-08).
+ pinned_group=page.evaluate("() => (TauExplorer.data.stages.find(s=>s.owner==='tauceti:TauCetiRoadmap/ReductiveGroups'&&/pinned Chevalley/i.test(s.title||''))||{}).id||''")
  page.evaluate("TauExplorer.openItem('tauceti:TauCetiRoadmap/ReductiveGroups')");page.wait_for_timeout(600)
  record('Mathematical pinned group schemes remain visible',page.evaluate("id => TauExplorer.isMathematicalStage(id) && TauExplorer.getUniverse().byId.has(id) && TauExplorer.getUniverse().byId.get(id).label===TauExplorer.stageTitle(id)",pinned_group))
  page.locator('[data-node-id="'+pinned_group+'"] .tau-hit').click()
@@ -802,14 +890,20 @@ with sync_playwright() as p:
   const caption=Array.from(svg.querySelectorAll('[data-label-for]')).find(e=>e.getAttribute('data-label-for')===id)?.querySelector('text');
   return title.length<60&&!/[\\${}^_]/.test(title)&&node.label===title&&caption&&caption.textContent.replace(/\s/g,'')===title.replace(/\s/g,'')&&!svg.querySelector('parsererror');
  }""",named['id']))
- record('Opening a named planet renders its preserved source formula',page.locator('.landmark-description math').count()>0 and page.locator('.landmark-description math').first.evaluate('(e)=>e.getBoundingClientRect().width>30 && e.getBoundingClientRect().height>10') and page.locator('.landmark-description .katex-error').count()==0 and page.evaluate(r"""id => {
-  const item=TauExplorer.landmarks.find(x=>x.id===id),roadmap=TauExplorer.data.roadmaps.find(x=>x.id===item.roadmapId);
-  return /\\|\$|\^|_\{/.test(item.title)&&item.description===item.sourceExcerpt&&roadmap.readme.includes(item.sourceExcerpt)&&roadmap.readme.split('\n').slice(item.sourceLine-1).join('\n').startsWith(item.sourceExcerpt);
+ # Typeset, not collapsed: as tall as its lower-case letters at least (half its font size), whatever the formula; a fixed
+ # 10 px failed n ≤ m, all of it of that height (8 px), once the planet chosen was one of a roadmap added from the board.
+ record('Opening a named planet renders its preserved source formula',page.locator('.landmark-description math').count()>0 and page.locator('.landmark-description math').first.evaluate(MATH_TYPESET) and page.locator('.landmark-description .katex-error').count()==0 and page.evaluate(r"""id => {
+  const item=TauExplorer.landmarks.find(x=>x.id===id),roadmap=TauExplorer.data.roadmaps.find(x=>x.id===item.roadmapId),stage=TauExplorer.data.stages.find(s=>s.id===item.stageId),source=roadmap.readme;
+  // Verbatim from the README: at the line it names, where the page carries the README; else in the layer's section,
+  // which the build cut from it (the pages read a README the Progress page added since the snapshot from GitHub).
+  return /\\|\$|\^|_\{/.test(item.title)&&item.description===item.sourceExcerpt&&(source?source.includes(item.sourceExcerpt)&&source.split('\n').slice(item.sourceLine-1).join('\n').startsWith(item.sourceExcerpt)
+   :!!roadmap.readmeUrl&&String(stage.description||'').includes(item.sourceExcerpt));
  }""",named['id']))
  page.screenshot(path=str(ROOT/'preview-formula-planet.png'),animations='disabled')
  # A layer with no recorded status: the example roadmap's if it has one, else the first such layer with planets of a
- # roadmap whose README the page carries (on the atlas a proposed roadmap's is read from GitHub, and this pass is offline).
- S=page.evaluate("() => { const u=TauExplorer.getUniverse(),lit=new Set(TauExplorer.landmarks.map(l=>l.stageId)),blank=x=>(x.planetIds.length||lit.has(x.id))&&TauExplorer.progress.stage(x.id).status==='unknown',carried=x=>!!(TauExplorer.data.roadmaps.find(r=>r.id===x.constellationId)||{}).readme; const star=u.stars.find(x=>x.constellationId==="+json.dumps(ROADMAP)+"&&blank(x))||u.stars.filter(x=>blank(x)&&carried(x)).sort((a,b)=>a.id<b.id?-1:1)[0]; window.__blankStage=star?star.id:null; return window.__blankStage; }")
+ # roadmap whose README the page carries (on the atlas a proposed roadmap's is read from GitHub, and this pass is offline),
+ # else of any roadmap: the Progress page assesses every layer of the snapshot's roadmaps (2026-12-08).
+ S=page.evaluate("() => { const u=TauExplorer.getUniverse(),lit=new Set(TauExplorer.landmarks.map(l=>l.stageId)),blank=x=>(x.planetIds.length||lit.has(x.id))&&TauExplorer.progress.stage(x.id).status==='unknown',carried=x=>!!(TauExplorer.data.roadmaps.find(r=>r.id===x.constellationId)||{}).readme,first=list=>list.sort((a,b)=>a.id<b.id?-1:1)[0]; const star=u.stars.find(x=>x.constellationId==="+json.dumps(ROADMAP)+"&&blank(x))||first(u.stars.filter(x=>blank(x)&&carried(x)))||first(u.stars.filter(blank)); window.__blankStage=star?star.id:null; return window.__blankStage; }")
  record('A layer with no recorded status is on the map',bool(S))
  page.evaluate("TauExplorer.openStage(window.__blankStage)");page.wait_for_timeout(600)
  record('Central layer star exposes progress controls',page.get_by_label('Layer status',exact=True).is_visible())
@@ -826,6 +920,17 @@ with sync_playwright() as p:
  page.evaluate("TauExplorer.progress.resetStage(window.__blankStage)");page.wait_for_timeout(300)
  record('Resetting local progress restores the blank indicator',page.evaluate("TauExplorer.progress.stage(window.__blankStage).status==='unknown' && TauExplorer.graph.debugState().stars.find(n=>n.id===window.__blankStage).progress===null") and page.locator('#inspector .status-chip').count()==0)
  page.get_by_role('button',name='Read full roadmap',exact=True).click()
+ if not page.evaluate("id => !!(TauExplorer.data.roadmaps.find(r=>r.stages.includes(id))||{}).readme",S):
+  # The README of a roadmap the Progress page added since the snapshot is read from GitHub, at the commit the build read
+  # it at (scripts/tauceti_progress.py, leave_readmes): offline, the reader says so and links to it there.
+  try:
+   page.wait_for_function("() => !!document.querySelector('#reader-body a[href^=\"https://github.com/TauCetiProject/TauCetiRoadmap/blob/\"]')",timeout=10000);read=True
+  except Exception:
+   read=False
+  record('A README the page does not carry is read from GitHub, and offline the reader links to it',read and page.locator('#reader[open]').is_visible())
+  page.locator('#close-reader').click()
+  # The full document of a roadmap whose README the page carries.
+  page.evaluate("() => TauExplorer.openReader(TauExplorer.data.roadmaps.find(r=>r.origin==='tauceti'&&(r.readme||'').length>3000).id,'readme')")
  record('Full document readable offline',page.locator('#reader[open]').is_visible() and len(page.locator('#reader-body').inner_text())>3000)
  page.locator('#close-reader').click()
  page.locator('#search').fill('Perron')
@@ -849,7 +954,7 @@ with sync_playwright() as p:
  record('All roadmaps and all roadmap edges available',page.evaluate('TauExplorer.getGraph().nodes.length===%d && TauExplorer.getGraph().edges.length===%d'%(BUILD['roadmaps'],BUILD.get('roadmapEdges',1011))))
  record('All positions finite',page.evaluate("() => { const u=TauExplorer.getUniverse(); return [...u.galaxies,...u.constellations,...u.stars,...u.planets].every(n=>Number.isFinite(n.x)&&Number.isFinite(n.y)); }"))
  page.screenshot(path=str(ROOT/'preview-all.png'),animations='disabled')
- page.locator('.tau-label-galaxy').first.click();page.wait_for_timeout(500)
+ page.locator('.tau-label-galaxy:not(.is-fallback)').first.click();page.wait_for_timeout(500)
  record('Area heading opens its subject',page.evaluate("TauExplorer.getState().view==='group'") and page.locator('#selection-kind').inner_text()=='Subject')
  page.evaluate("TauExplorer.navigate({view:'all',id:null,layer:null,selected:null,origin:'all',unmapped:false})");page.wait_for_timeout(400)
  record('Universe has one galaxy per area with roadmaps',page.evaluate("TauExplorer.graph.debugState().counts.galaxies===%d"%BUILD['areasWithRoadmaps']))
@@ -862,7 +967,14 @@ with sync_playwright() as p:
  page.locator('#activity-filter').select_option('active');page.wait_for_timeout(400)
  record('Activity filter shows only active roadmaps',page.evaluate("TauExplorer.getGraph().nodes.length>0 && TauExplorer.getGraph().nodes.length<"+str(BUILD['roadmaps'])+" && TauExplorer.getGraph().nodes.every(n=>TauExplorer.progress.roadmap(n.id).active>0)"))
  page.locator('#activity-filter').select_option('all');page.wait_for_timeout(400)
- page.evaluate("TauExplorer.navigate({view:'roadmap',id:"+json.dumps(ROADMAP)+",selected:"+json.dumps(ROADMAP)+",tab:'links'})");page.wait_for_timeout(600)
+ # The example roadmap, or else the first with a link its layers support (a layer of one requires a layer of the other):
+ # with most roadmaps from the Progress page, the best linked are linked by their READMEs alone (2026-12-08).
+ supported=page.evaluate("""id => { const owner=new Map(TauExplorer.data.stages.map(s=>[s.id,s.owner])),pairs=new Set();
+  for(const e of TauExplorer.data.stageEdges){const a=owner.get(e.source),b=owner.get(e.target);if(a&&b&&a!==b)pairs.add(a+'\\n'+b);}
+  const ok=r=>TauExplorer.data.edges.some(e=>(e.source===r||e.target===r)&&pairs.has(e.source+'\\n'+e.target));
+  return ok(id)?id:(TauExplorer.data.roadmaps.find(r=>ok(r.id))||{}).id||null; }""",ROADMAP)
+ record('A roadmap has a link its layers support',bool(supported))
+ page.evaluate("id => TauExplorer.navigate({view:'roadmap',id,selected:id,tab:'links'})",supported);page.wait_for_timeout(600)
  page.locator('.connection-card').first.locator('summary').click()
  record('Roadmap connections expose supporting layer pairs',page.locator('.connection-witness').count()>0)
  related='tauceti:TauCetiRoadmap/RepresentationTheory/LieHighestWeight'
@@ -879,13 +991,19 @@ with sync_playwright() as p:
  page.locator('#activity-filter').select_option('pinned');page.wait_for_timeout(400)
  record('Pinned filter returns saved roadmap',page.evaluate("TauExplorer.getGraph().nodes.length===1 && TauExplorer.getGraph().nodes[0].id==="+json.dumps(ROADMAP)+""))
  page.locator('#activity-filter').select_option('all');page.wait_for_timeout(400)
- page.evaluate("TauExplorer.openReader('tauceti:TauCetiRoadmap/ModularForms')")
- internal=page.locator('#reader-body [data-doc-link]').all();linked=False
- for link in internal:
-  raw=link.get_attribute('data-doc-link')
-  if raw and 'README.md' in raw and not raw.startswith(('http','file','#')):
-   before=page.locator('#reader-title').inner_text();link.click()
-   if page.locator('#reader-title').inner_text()!=before:linked=True;break
+ # A README the page carries that links another roadmap's: ModularForms' while it does (its README of 2026-12-08, which
+ # the atlas shows since it shows rewritten roadmaps as they are now, links none), else the first such.
+ documents=page.evaluate(r"""() => { const linking=TauExplorer.data.roadmaps.filter(r=>/\]\((?!https?:|file:|#)[^)\s]*README\.md/.test(r.readme||'')).map(r=>r.id);
+  return linking.sort((a,b)=>(b==='tauceti:TauCetiRoadmap/ModularForms')-(a==='tauceti:TauCetiRoadmap/ModularForms')).slice(0,5); }""")
+ linked=False
+ for document in documents:
+  page.evaluate("id => TauExplorer.openReader(id,'readme')",document)
+  for link in page.locator('#reader-body [data-doc-link]').all():
+   raw=link.get_attribute('data-doc-link')
+   if raw and 'README.md' in raw and not raw.startswith(('http','file','#')):
+    before=page.locator('#reader-title').inner_text();link.click()
+    if page.locator('#reader-title').inner_text()!=before:linked=True;break
+  if linked:break
  record('Embedded roadmap document links resolve',linked)
  page.locator('#close-reader').click()
  if CAMPAIGN and page.evaluate('(TauExplorer.data.documents||[]).length'):
@@ -981,7 +1099,7 @@ with sync_playwright() as p:
   reading=mp.locator('#inspector-content');reading_box=reading.bounding_box();formula_box=formula.bounding_box()
   if formula_box and formula_box['y']+formula_box['height']>reading_box['y']+reading_box['height']:
    touch_swipe(mp,touch,(reading_box['x']+reading_box['width']/2,reading_box['y']+reading_box['height']-25),(reading_box['x']+reading_box['width']/2,reading_box['y']+25))
-  record('Phone tap opens readable mathematics behind the plain planet name',formula.is_visible() and mp.evaluate("() => {const math=document.querySelector('.landmark-description math').getBoundingClientRect(),panel=document.querySelector('#inspector-content').getBoundingClientRect();return math.width>30&&math.height>10&&math.left>=panel.left-1&&math.right<=panel.right+1}"))
+  record('Phone tap opens readable mathematics behind the plain planet name',formula.is_visible() and mp.evaluate("() => {const math=document.querySelector('.landmark-description math').getBoundingClientRect(),panel=document.querySelector('#inspector-content').getBoundingClientRect();return math.width>30&&math.left>=panel.left-1&&math.right<=panel.right+1}") and mp.locator('.landmark-description math').first.evaluate(MATH_TYPESET))
   mp.screenshot(path=str(ROOT/'preview-phone-formula-planet.png'),animations='disabled')
   mp.locator('.cosmic-back').tap();mp.wait_for_function("!TauExplorer.getState().layer");mp.wait_for_timeout(400)
   mp.evaluate("TauExplorer.navigate({view:'all',id:null,layer:null,selected:null})");mp.wait_for_timeout(400)

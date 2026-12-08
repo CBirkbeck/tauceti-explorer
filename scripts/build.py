@@ -21,7 +21,7 @@ from library_coverage import already_available, coverage_statuses, load_coverage
 from artefacts import paper_artefacts  # noqa: E402
 from definitions_page import render as definitions_page  # noqa: E402
 from tauceti_progress import add_new_roadmaps as add_new_tauceti_roadmaps, apply as apply_tauceti_progress, fit_to_arxiv  # noqa: E402
-from tauceti_progress import load as load_tauceti_progress, load_readmes as load_tauceti_readmes, tauceti_only  # noqa: E402
+from tauceti_progress import load as load_tauceti_progress, load_readmes as load_tauceti_readmes, leave_readmes, tauceti_only  # noqa: E402
 from tauceti_progress import refresh_roadmaps as refresh_tauceti_layers  # noqa: E402
 from tauceti_prs import add_proposed, load as load_tauceti_prs  # noqa: E402
 from tauceti_progress import REPOSITORY as TAUCETI_BLOB, load_arxiv_areas, matches as tauceti_rows  # noqa: E402
@@ -29,6 +29,7 @@ from roadmap_dependencies import add_dependencies, follow_pull_requests  # noqa:
 from arxiv_groups import UNCLASSIFIED, group_by_arxiv  # noqa: E402
 from atlas_distances import measure as measure_page_distances  # noqa: E402
 from disk_layout import layout as disk_layout  # noqa: E402
+from page_parts import FOLDER as PARTS_FOLDER, LIMIT as FILE_LIMIT, split as split_parts, write as write_parts  # noqa: E402
 
 
 def load_decompositions() -> list:
@@ -230,9 +231,10 @@ def build(output: Path, blueprints: Path | None = None, variant: str | None = No
     atlas, context = assemble(require_distances=variant == "campaign", blueprints=blueprints, current_layers=variant != "campaign")
     # Roadmaps Tau Ceti has accepted since the snapshot join the map from their READMEs, so each
     # one counts in the layers (and lowers the share complete) from the day the Progress page lists it.
+    # The campaign's own map, which is not published, is built without a README the cache lacks; a published page is not.
     board, added = load_tauceti_progress(), []
     if board:
-        added = add_new_tauceti_roadmaps(atlas, board, load_tauceti_readmes())
+        added = add_new_tauceti_roadmaps(atlas, board, load_tauceti_readmes(require=variant != "campaign"))
         if added:
             apply_tauceti_progress(atlas, board)
         # Each Tau Ceti roadmap declares an arXiv category; it sits in an area that category allows.
@@ -306,6 +308,8 @@ def build(output: Path, blueprints: Path | None = None, variant: str | None = No
                                                       mathlib={area: entry["items"] for area, entry in disk["areas"].items()} if disk else None)
         if disk:
             atlas["mathlibDisk"] = disk_layout(disk, atlas["groups"])
+    # What the build drew from the READMEs of the roadmaps the board added stays; the READMEs do not (leave_readmes).
+    leave_readmes(atlas, added)
     retired, link_packets = context["retired"], context["linkPackets"]
     # Layers that are not source refinements: the snapshot's, and those of any roadmap added above.
     original_stage_count = sum(1 for stage in atlas["stages"] if not stage.get("expansion"))
@@ -338,11 +342,18 @@ def build(output: Path, blueprints: Path | None = None, variant: str | None = No
             raise ValueError("Missing template marker: " + marker)
         page = page.replace(marker, safe_script(read_text(path)))
     # The page quotes no source: a citation carries its locator, never a passage (PROTOCOL.md section 5).
-    payload = json.dumps(drop_source_excerpts(atlas), ensure_ascii=False, separators=(",", ":"))
+    # The roadmaps, their layers and the links go into parts beside the page, loaded before it reads its data (scripts/page_parts.py).
+    core, parts = split_parts(drop_source_excerpts(atlas))
+    for name, part in parts.items():
+        if re.search(r"/(?:Users|home)/[^/\s]+/", json.dumps(part, ensure_ascii=False)):
+            raise ValueError(f"An absolute home directory remains in the public atlas's {name}.")
+    payload = json.dumps(core, ensure_ascii=False, separators=(",", ":"))
     payload = payload.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
-    if "/*__DATA__*/" not in page:
+    if "/*__DATA__*/" not in page or "/*__PARTS__*/" not in page:
         raise ValueError("Missing data template marker.")
-    page = page.replace("/*__DATA__*/", payload)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    written = write_parts(output.parent / PARTS_FOLDER, parts)
+    page = page.replace("/*__DATA__*/", payload).replace("/*__PARTS__*/", written["tags"])
     if re.search(r"/\*__[A-Z_]+__\*/", page):
         raise ValueError("An unresolved build marker remains in the page.")
     # Set initial counters too, so they agree with the data before app startup.
@@ -354,7 +365,9 @@ def build(output: Path, blueprints: Path | None = None, variant: str | None = No
         raise ValueError("An external runtime asset would prevent a self-contained build.")
     if re.search(r"/(?:Users|home)/[^/\s]+/", page):
         raise ValueError("An absolute home directory remains in the public atlas.")
-    output.parent.mkdir(parents=True, exist_ok=True)
+    if len(page.encode("utf-8")) > FILE_LIMIT:
+        raise ValueError(f"The page would be {len(page.encode('utf-8')):,} bytes, over the {FILE_LIMIT:,} a published file may have "
+                         "(GitHub refuses one over 100 MB): put more of its data in parts (scripts/page_parts.py).")
     output.write_text(page, encoding="utf-8")
     if listing is not None:
         # The key definitions as one plain list page, for sharing (research/blueprint/PROTOCOL.md, section 19).
@@ -365,7 +378,7 @@ def build(output: Path, blueprints: Path | None = None, variant: str | None = No
     # progress targets, so the parent stays terminal for progress accounting.
     refinements = [stage for stage in atlas["stages"] if stage.get("expansion")]
     parent_ids = {stage.get("parentStageId") for stage in atlas["stages"] if stage.get("parentStageId") and not stage.get("expansion")}
-    source_paths = ["src/shell.html", *style_paths, *assets.values(), "data/atlas.json", "data/status.json", "data/tauceti-progress.json", "data/tauceti-new-roadmaps.json", "data/galaxies.json", "data/roadmap-retirements.json", "data/library-coverage.json", "data/opportunities.json", "data/stage-presentation.json", "data/landmark-labels.json", "data/landmark-hidden.json", "data/roadmap-summaries.json", "data/roadmap-classification.json", "data/classification-estimates.json", "data/roadmap-distances.json", "data/galaxy-layout.json", "data/bibliography.json", *(["data/mathlib-disk.json"] if (ROOT / "data/mathlib-disk.json").exists() else []), "NOTICE", "LICENSE", "vendor/D3-LICENSE.txt", "vendor/KaTeX-LICENSE.txt"]
+    source_paths = ["src/shell.html", *style_paths, *assets.values(), "data/atlas.json", "data/status.json", "data/tauceti-progress.json", "data/tauceti-readmes.json", "data/galaxies.json", "data/roadmap-retirements.json", "data/library-coverage.json", "data/opportunities.json", "data/stage-presentation.json", "data/landmark-labels.json", "data/landmark-hidden.json", "data/roadmap-summaries.json", "data/roadmap-classification.json", "data/classification-estimates.json", "data/roadmap-distances.json", "data/galaxy-layout.json", "data/bibliography.json", *(["data/mathlib-disk.json"] if (ROOT / "data/mathlib-disk.json").exists() else []), "NOTICE", "LICENSE", "vendor/D3-LICENSE.txt", "vendor/KaTeX-LICENSE.txt"]
     for folder in ("data/decompositions", "data/blueprints", "data/blueprints/roadmaps", "data/links", "data/restructure"):
         source_paths += [str(path.relative_to(ROOT)) for path in sorted((ROOT / folder).glob("*.*"))] if (ROOT / folder).is_dir() else []
     report = {
@@ -403,6 +416,7 @@ def build(output: Path, blueprints: Path | None = None, variant: str | None = No
                                 "reviewer": (packet.get("review") or {}).get("reviewer")} for stem, packet in context["blueprints"]],
         "sourceDocuments": sum(1 for _ in (ROOT / "content").rglob("*.md")),
         "htmlBytes": output.stat().st_size,
+        "dataParts": written["sizes"],
         "htmlSha256": hashlib.sha256(output.read_bytes()).hexdigest(),
         "networkDependencies": 0,
         "localProgressOverridesIncluded": False,

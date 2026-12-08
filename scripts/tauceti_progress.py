@@ -11,9 +11,20 @@ unassessed layer has no status at all, and a roadmap the board no longer
 reports keeps its snapshot.
 
 A roadmap Tau Ceti accepts appears on the board before it appears in the
-atlas's snapshot. Its README is kept too (data/tauceti-new-roadmaps.json), and
-the build adds it to the map from that README and the board's list of its
-layers. The board reads only headings such as `## Layer 1: ...` or `## A1: ...`;
+atlas's snapshot, and the build adds it to the map from its README and the
+board's list of its layers. The READMEs are not committed: the board names, for
+each roadmap, the commit of TauCetiRoadmap it read (roadmap_head) and the SHA-256
+of the README there (readme_sha), so data/tauceti-readmes.json records, for each
+README the build reads, its path, that commit and that hash, and the texts are
+kept in a cache keyed by the hash (.cache/tauceti-readmes/, which the workflow
+keeps between runs), from which `--readmes` makes them again. A run downloads
+only the READMEs the cache lacks, and a commit rewrites only the lines of the
+roadmaps whose README changed. The pages do not carry a new roadmap's README
+either (leave_readmes): it is read from GitHub, at that commit, when it is opened.
+A rewritten roadmap of the snapshot (below) carries its current README, as it
+carried the snapshot's.
+
+The board reads only headings such as `## Layer 1: ...` or `## A1: ...`;
 when it lists no layers for a roadmap, they are read from the README's own
 labelled headings (`## A1. ...`, `## HF0. ...`, `## G.1 ...`), unassessed, and
 counted as such. It goes in the area a maintainer chose for it
@@ -33,7 +44,10 @@ roadmaps' READMEs), one per layer the board lists: the board reports a state per
 layer, not per sub-layer. Everything the atlas keeps of the snapshot's layers
 (statuses, links, presentation, planets, audit verdicts) goes with them.
 
-Usage: tauceti_progress.py --fetch   download the board's data and new or rewritten roadmaps' READMEs into data/
+Usage: tauceti_progress.py --fetch     download the board's data into data/, and the READMEs of new or rewritten roadmaps
+                                       the cache lacks; record them in data/tauceti-readmes.json
+       tauceti_progress.py --readmes   download into the cache every README data/tauceti-readmes.json records that it lacks,
+                                       at the commit recorded, checking its hash: what a build of the committed data needs
 """
 from __future__ import annotations
 
@@ -42,6 +56,7 @@ import hashlib
 import json
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from collections import Counter, defaultdict
@@ -52,10 +67,12 @@ URL = "https://taucetiproject.org/static/progress.json"
 PAGE = "https://taucetiproject.org/structure.html"
 REPOSITORY = "https://github.com/TauCetiProject/TauCetiRoadmap/blob/main/"
 COPY = ROOT / "data" / "tauceti-progress.json"
-READMES = ROOT / "data" / "tauceti-new-roadmaps.json"
+READMES = ROOT / "data" / "tauceti-readmes.json"
+CACHE = ROOT / ".cache" / "tauceti-readmes"
 PLACEMENTS = ROOT / "data" / "tauceti-placements.json"
 ARXIV_AREAS = ROOT / "data" / "tauceti-arxiv-areas.json"
-RAW = "https://raw.githubusercontent.com/TauCetiProject/TauCetiRoadmap/main/"
+RAW_AT = "https://raw.githubusercontent.com/TauCetiProject/TauCetiRoadmap/{commit}/{path}"
+BLOB_AT = "https://github.com/TauCetiProject/TauCetiRoadmap/blob/{commit}/{path}"
 STATUS = {"done": "complete", "partial": "in_progress", "untouched": "planned"}
 
 
@@ -389,8 +406,13 @@ def layer_title(heading: str, key: str) -> str:
     return " ".join(re.sub(r"[^\w\s]", " ", text[label.end() if label else 0:]).split())
 
 
+def digest(text: str) -> str:
+    """A README's SHA-256, as the board gives it (readme_sha): of its bytes in UTF-8."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
 def readme_sha(roadmap: dict) -> str:
-    return hashlib.sha256((roadmap.get("readme") or "").encode("utf-8")).hexdigest()
+    return digest(roadmap.get("readme") or "")
 
 
 def stale_roadmaps(atlas: dict, progress: dict, readmes: dict) -> dict:
@@ -575,34 +597,234 @@ def fit_to_arxiv(atlas: dict, progress: dict, categories: dict | None = None) ->
     return moved
 
 
-def fetch_readmes(progress: dict, snapshot: Path = ROOT / "data" / "atlas.json", copy: Path = READMES) -> dict:
+def cached(sha: str, cache: Path = CACHE) -> str | None:
+    """The README whose SHA-256 is `sha`, from the cache; None when the cache lacks it (or holds anything else under
+    its name). Bytes, not text, are read and written: a text file's newlines would be translated, and its hash lost."""
+    try:
+        text = (cache / f"{sha}.md").read_bytes().decode("utf-8")
+    except (OSError, ValueError):
+        return None
+    return text if digest(text) == sha else None
+
+
+def keep(text: str, cache: Path = CACHE) -> str:
+    """Put a README into the cache, under its SHA-256; that hash."""
+    sha = digest(text)
+    path = cache / f"{sha}.md"
+    if cached(sha, cache) is None:
+        cache.mkdir(parents=True, exist_ok=True)
+        partial = path.with_suffix(".part")
+        partial.write_bytes(text.encode("utf-8"))
+        partial.replace(path)
+    return sha
+
+
+def prune(cache: Path, wanted: set) -> None:
+    """Remove from the cache every README whose hash is not in `wanted`, so that it holds one copy per roadmap."""
+    for path in cache.glob("*.md") if cache.is_dir() else ():
+        if re.fullmatch(r"[0-9a-f]{64}", path.stem) and path.stem not in wanted:
+            path.unlink()
+
+
+def download(url: str, attempts: int = 3) -> str | None:
+    """The text at `url`, or None when there is nothing there (404). A server's error or a lost connection is tried
+    again, then raised: a run that cannot read a README it needs fails rather than publish without it."""
+    for attempt in range(attempts):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                return response.read().decode("utf-8")
+        except urllib.error.HTTPError as error:
+            if error.code == 404:
+                return None
+            if attempt == attempts - 1 or (error.code < 500 and error.code != 429):
+                raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt == attempts - 1:
+                raise
+        time.sleep(5 * (attempt + 1))
+    return None
+
+
+def load_manifest(manifest: Path = READMES) -> dict:
+    """Board id -> where its README was read ({"path", "commit", "sha256"}), as data/tauceti-readmes.json records it."""
+    try:
+        return json.loads(manifest.read_text(encoding="utf-8")).get("readmes", {})
+    except (OSError, ValueError):
+        return {}
+
+
+def read_readme(row: dict, heads: list, cache: Path = CACHE, before: dict | None = None) -> tuple | None:
+    """A board row's README and where it is: (text, {"path", "commit", "sha256"}), or None if it cannot be found.
+
+    From the cache when it holds the README the board read (readme_sha); else downloaded at the commit the board read
+    (`heads`, its roadmap_head), where the board's paths are (a roadmap archived since has moved on main), and failing
+    that at main. A README the cache holds keeps the commit recorded for it before (`before`), so that the record of a
+    README that has not changed does not change either."""
+    path, sha = row["readme"], row.get("readme_sha")
+    if isinstance(sha, str) and (text := cached(sha, cache)) is not None:
+        old = (before or {}).get(row["id"]) or {}
+        commit = old["commit"] if old.get("sha256") == sha and old.get("path") == path and old.get("commit") else (heads or ["main"])[0]
+        return text, {"path": path, "commit": commit, "sha256": sha}
+    for commit in heads + ["main"]:
+        text = download(RAW_AT.format(commit=commit, path=path))
+        if text is None:
+            continue
+        found = keep(text, cache)
+        if sha and found != sha:
+            print(f"the README of {row['id']} at {commit} is not the one the board read ({found[:12]}, not {str(sha)[:12]})", file=sys.stderr)
+        return text, {"path": path, "commit": commit, "sha256": found}
+    return None
+
+
+def fetch_readmes(progress: dict, snapshot: Path = ROOT / "data" / "atlas.json", manifest: Path = READMES, cache: Path = CACHE) -> dict:
     """The READMEs of the roadmaps the board reports and the atlas's snapshot lacks, and of those of the snapshot
-    that Tau Ceti has rewritten since (stale_roadmaps): of every roadmap whose README has changed, the copy is kept
-    only when the roadmap's layers have. One that cannot be read leaves that roadmap with the snapshot's layers."""
+    that Tau Ceti has rewritten since (stale_roadmaps): of every roadmap whose README has changed, the README is kept
+    only when the roadmap's layers have. One that cannot be read leaves a new roadmap off the map and a rewritten one
+    with the snapshot's layers.
+
+    Each is read through the cache (read_readme), so a run downloads only what has changed since the last. The manifest
+    records where each README kept is; the cache keeps the README of every roadmap on the board, and nothing else."""
     atlas = json.loads(snapshot.read_text(encoding="utf-8"))
+    heads = [progress["roadmap_head"]] if isinstance(progress.get("roadmap_head"), str) and progress["roadmap_head"] else []
+    before, found = load_manifest(manifest), {}
+
+    def read(row: dict) -> str | None:
+        result = read_readme(row, heads, cache, before)
+        if result is None:
+            return None
+        found[row["id"]] = result[1]
+        return result[0]
+
     readmes = {}
     for row in unplaced(atlas, progress):
         if isinstance(row.get("readme"), str):
-            with urllib.request.urlopen(RAW + row["readme"], timeout=60) as response:
-                readmes[row["id"]] = response.read().decode("utf-8")
+            text = read(row)
+            if text is None:
+                print(f"no README for {row['id']} at {row['readme']}; it waits off the map", file=sys.stderr)
+            else:
+                readmes[row["id"]] = text
     by_id = {roadmap["id"]: roadmap for roadmap in atlas["roadmaps"]}
-    changed = {}
-    for roadmap_id, row in matches(atlas, progress).items():
-        if isinstance(row.get("readme"), str) and field(row, "layer_ids", []) and readme_sha(by_id[roadmap_id]) != row.get("readme_sha"):
-            try:
-                with urllib.request.urlopen(RAW + row["readme"], timeout=60) as response:
-                    changed[row["id"]] = response.read().decode("utf-8")
-            except urllib.error.HTTPError as error:
-                print(f"no README for {row['id']} at {row['readme']} ({error.code}); it keeps the snapshot's layers", file=sys.stderr)
-    stale = stale_roadmaps(atlas, progress, changed)
     rows = matches(atlas, progress)
+    changed = {}
+    for roadmap_id, row in rows.items():
+        if isinstance(row.get("readme"), str) and field(row, "layer_ids", []) and readme_sha(by_id[roadmap_id]) != row.get("readme_sha"):
+            text = read(row)
+            if text is None:
+                print(f"no README for {row['id']} at {row['readme']}; it keeps the snapshot's layers", file=sys.stderr)
+            else:
+                changed[row["id"]] = text
+    stale = stale_roadmaps(atlas, progress, changed)
     readmes.update({rows[roadmap_id]["id"]: changed[rows[roadmap_id]["id"]] for roadmap_id in stale if rows[roadmap_id]["id"] in changed})
-    copy.write_text(json.dumps(readmes, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    record = {board_id: found[board_id] for board_id in sorted(readmes)}
+    manifest.write_text(json.dumps({"readmes": record}, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    prune(cache, {row.get("readme_sha") for row in progress.get("rows", [])} | {entry["sha256"] for entry in record.values()})
     return readmes
 
 
-def load_readmes(copy: Path = READMES) -> dict:
-    return json.loads(copy.read_text(encoding="utf-8")) if copy.exists() else {}
+def restore_readmes(manifest: Path = READMES, cache: Path = CACHE) -> int:
+    """Download into the cache every README the manifest records and the cache lacks, at the commit recorded, and check
+    that it is the README recorded (its hash). Returns how many were downloaded; raises if one cannot be had."""
+    fetched = 0
+    for board_id, entry in sorted(load_manifest(manifest).items()):
+        if cached(entry["sha256"], cache) is not None:
+            continue
+        text = download(RAW_AT.format(commit=entry["commit"], path=entry["path"]))
+        if text is None or digest(text) != entry["sha256"]:
+            raise ValueError(f"the README of {board_id} at {entry['commit']} ({entry['path']}) is not the one {manifest.name} records")
+        keep(text, cache)
+        fetched += 1
+    return fetched
+
+
+def load_readmes(manifest: Path = READMES, cache: Path = CACHE, require: bool = True) -> dict:
+    """Board id -> README text, for each README the manifest records, from the cache. A published page built without
+    one would leave its roadmap out or show it with layers it no longer has, so a README the cache lacks raises
+    (run --readmes); with require=False, as the campaign's own map is built, it is left out."""
+    readmes, missing = {}, []
+    for board_id, entry in load_manifest(manifest).items():
+        text = cached(entry["sha256"], cache)
+        if text is None:
+            missing.append(board_id)
+        else:
+            readmes[board_id] = text
+    if missing and require:
+        raise ValueError(f"{len(missing)} READMEs that {manifest.name} records are not in {cache}, e.g. {sorted(missing)[0]}: "
+                         "run scripts/tauceti_progress.py --readmes (or --fetch) first")
+    return readmes
+
+
+# What src/references.js reads a roadmap's own reading from (roadmapReferences): the README's blocks, its top-level
+# bibliography sections and the blocks that name their sources. The two patterns are its own, with its ASCII word
+# boundaries written out (Python's \b knows letters JavaScript's does not); tests/test_tauceti_progress.py holds them to it.
+BIBLIOGRAPHY_HEADING = re.compile(r"^(?:references?|sources|bibliography|further reading|reading list|primary (?:references?|sources?))(?![A-Za-z0-9_])", re.I)
+SOURCE_MARKER = re.compile(r"\*\*(?:References?|Sources?|Source route|Primary references?|Primary sources?|Further reading)\s*[.:]?\*\*\s*[.:]?\s*|(?<![A-Za-z0-9_])(?:References?|Sources?|Source route|Primary references?|Primary sources?|Further reading)\s*:\s*|(?:^|\n)\s*(?:References?|Sources?|Source route|Primary references?|Primary sources?|Further reading)\.\s+", re.I)
+
+
+def readme_blocks(text: str) -> list:
+    """(first line from 0, lines) of each block of a README as src/references.js splits it (blocks): paragraphs, list
+    items and headings, outside fenced code."""
+    found, start, buffer, fenced = [], 0, [], False
+
+    def flush():
+        if "\n".join(buffer).strip():
+            found.append((start, list(buffer)))
+        buffer.clear()
+    for index, line in enumerate(text.split("\n")):
+        if re.match(r"^\s*(?:```|~~~)", line):
+            flush()
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        if not line.strip():
+            flush()
+            continue
+        if re.match(r"^#{1,6}\s|^\s*(?:[-*+]\s+|\d+[.)]\s+)", line):
+            flush()
+        if not buffer:
+            start = index
+        buffer.append(line)
+        if re.match(r"^#{1,6}\s", line):
+            flush()
+    flush()
+    return found
+
+
+def citation_blocks(text: str) -> list:
+    """[[line, text], ...]: what a roadmap's own reading is read from in its README (src/references.js, roadmapReferences),
+    each block at its first line (from 0): the headings that open and close a bibliography, every block of one, and every block that names its sources. Put back at their lines, they read as the
+    README does; the rest of it is not needed for that."""
+    kept, bibliography, depth = [], False, 0
+    for start, lines in readme_blocks(text):
+        block = "\n".join(lines)
+        heading = re.match(r"^(#{1,6})\s+(.+)", block.strip())
+        if heading:
+            level = len(heading.group(1))
+            closes = bibliography and level <= depth
+            opens = level <= 2 and bool(BIBLIOGRAPHY_HEADING.match(heading.group(2))) and not re.search(r"sources and evidence", heading.group(2), re.I)
+            bibliography, depth = (True, level) if opens else (bibliography and not closes, depth)
+            if opens or closes:
+                kept.append([start, block])
+            continue
+        if bibliography or SOURCE_MARKER.search(block):
+            kept.append([start, block])
+    return kept
+
+
+def leave_readmes(atlas: dict, added: list, manifest: Path = READMES) -> None:
+    """The pages do not carry the README of a roadmap the board added since the snapshot (add_new_roadmaps), as they
+    carry none of a proposed one: there are over a thousand, 180 MB on 2026-12-08. Each such roadmap keeps where its
+    README is, at the commit the build read it at, and the page reads it from there when it is opened (src/app.js,
+    openReader); and the blocks its own reading is read from (citation_blocks, src/references.js), a twentieth of it.
+    What the build drew from it (layers, summary, area, prerequisites) stays."""
+    sources, ids = load_manifest(manifest), set(added)
+    for roadmap in atlas["roadmaps"]:
+        entry = sources.get(roadmap["id"].replace("tauceti:", "", 1)) if roadmap["id"] in ids else None
+        if entry:
+            citations = citation_blocks(roadmap.get("readme") or "")
+            roadmap.update(readme="", readmeUrl=RAW_AT.format(**entry), readmeSource=BLOB_AT.format(**entry))
+            if citations:
+                roadmap["readmeCitations"] = citations
 
 
 def tauceti_only(atlas: dict) -> dict:
@@ -652,13 +874,19 @@ def load(copy: Path = COPY) -> dict | None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--fetch", action="store_true", help="download the Progress page's data")
+    parser.add_argument("--fetch", action="store_true", help="download the Progress page's data, and the READMEs the cache lacks")
+    parser.add_argument("--readmes", action="store_true", help="download the READMEs data/tauceti-readmes.json records that the cache lacks")
     args = parser.parse_args()
     if args.fetch:
         progress = fetch()
         print(f"{len(progress['rows'])} roadmaps, exported {progress.get('exported_at')}: {counts(progress)}")
+        held = {path.stem for path in CACHE.glob("*.md")} if CACHE.is_dir() else set()
         readmes = fetch_readmes(progress)
-        print(f"{len(readmes)} roadmap(s) newer than the atlas's snapshot or rewritten since: {', '.join(sorted(readmes)) or 'none'}")
+        read = sum(1 for entry in load_manifest().values() if entry["sha256"] not in held)
+        print(f"{len(readmes)} roadmap(s) newer than the atlas's snapshot or rewritten since ({read} README(s) downloaded, "
+              f"{len(readmes) - read} from the cache): {', '.join(sorted(readmes)) or 'none'}")
+    elif args.readmes:
+        print(f"{restore_readmes()} README(s) downloaded into {CACHE.relative_to(ROOT)}")
     return 0
 
 

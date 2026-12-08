@@ -6,7 +6,7 @@ An interactive atlas of mathematical roadmaps: one universe with Mathlib at its 
 
 Since 21 October 2026 the atlas shows Tau Ceti's own roadmaps, with each layer's state from Tau Ceti's [Roadmaps page](https://taucetiproject.org/structure.html), and every roadmap proposed in an open pull request to [TauCetiRoadmap](https://github.com/TauCetiProject/TauCetiRoadmap), whoever opened it, in place of the campaign's own planned roadmaps. A proposed roadmap's layers come from the README on its pull request's branch; they count as not started, and its panel links to the pull request. A Tau Ceti roadmap whose layers have changed since the atlas's snapshot (layers added, dropped, renamed or regrouped) is shown with the layers that page lists now, each described from its current README, and its panel says so (`refresh_roadmaps` in `scripts/tauceti_progress.py`); what the snapshot recorded of its old layers is left out. [The Tau Ceti atlas](https://cbirkbeck.github.io/tauceti-explorer/tauceti/) shows Tau Ceti's roadmaps alone. Both are rebuilt four times a day by `.github/workflows/tauceti-progress.yml`, which publishes only when the pages pass their checks; a run that fails opens the issue "Atlas: the scheduled update failed", and the next run that succeeds closes it.
 
-The atlas also runs entirely offline. Download `index.html` and open it in a browser; its roadmap text, data, graph library, and interface are embedded in that single file. No installation, account, or local server is required.
+The atlas also runs entirely offline. Use **Progress → Download offline atlas** for a single HTML file that holds its data, graph library and interface, and open it in a browser; or open `index.html` from a copy of this repository, beside the parts of its data in `atlas-data/`. No installation, account, or local server is required. The README of a roadmap the Progress page added since the snapshot is read from GitHub when it is opened, as a proposed roadmap's is: there are over a thousand.
 
 ## Explore
 
@@ -105,7 +105,7 @@ Requires Python 3.9 or later, using only its standard library:
 python3 scripts/build.py
 ```
 
-This writes the self-contained `index.html` and a `BUILD.json` report containing counts and input/output hashes, and makes no network requests. The proposed roadmaps' READMEs are too large to keep in the repository, so first fetch them (Python 3.11 or later, with an authenticated `gh`): `python3 scripts/tauceti_prs.py --fetch`; the build stops rather than drop them when they are missing. `--tauceti` builds the Tau Ceti atlas, and `--campaign` the campaign's own planned map with its blueprints, papers and links (`campaign/index.html`, not published since 21 October 2026). An alternate output location can be supplied with `--output`.
+This writes `index.html`, the parts of its data beside it in `atlas-data/` (the roadmaps, their layers and the links, which it loads before it reads its data: no file of the site may pass GitHub's 100 MB, `scripts/page_parts.py`), and a `BUILD.json` report containing counts and input/output hashes, and makes no network requests. The READMEs it reads are too large to keep in the repository, so first fetch them. Tau Ceti's (Python 3.9 or later): `python3 scripts/tauceti_progress.py --readmes` downloads into `.cache/tauceti-readmes/` each README `data/tauceti-readmes.json` records, at the commit recorded there, and checks its hash, so the build is that of the committed data (`--fetch` reads the Progress page anew instead). The proposed roadmaps' (Python 3.11 or later, with an authenticated `gh`): `python3 scripts/tauceti_prs.py --fetch`. The build stops rather than drop roadmaps whose READMEs are missing. `--tauceti` builds the Tau Ceti atlas, and `--campaign` the campaign's own planned map with its blueprints, papers and links (`campaign/index.html`, not published since 21 October 2026). An alternate output location can be supplied with `--output`.
 
 The builder packages the checked-in snapshot. To update the published mathematics or imported reports, update the corresponding documents and data, retain their provenance, and rebuild. Rebuilding does not fetch upstream changes or import anyone's browser-local progress.
 
@@ -129,7 +129,8 @@ The builder packages the checked-in snapshot. To update the published mathematic
 - `src/landmarks.js`: source-faithful extraction of key definitions, results and constructions.
 - `content/`: sanitized source Markdown documents.
 - `scripts/build.py`: portable offline builder. `scripts/galaxies.py` regroups roadmaps into the subject galaxies at build time.
-- `index.html`: generated entry point for offline use and GitHub Pages.
+- `index.html` and `atlas-data/`: the generated page for GitHub Pages and the parts of its data; `tauceti/` holds the Tau Ceti atlas's.
+- `data/tauceti-readmes.json`: where each README of a Tau Ceti roadmap the build reads is (its path, the commit of TauCetiRoadmap and its SHA-256); the READMEs themselves stay out of the repository.
 
 The GitHub Pages target is [cbirkbeck.github.io/tauceti-explorer](https://cbirkbeck.github.io/tauceti-explorer/).
 

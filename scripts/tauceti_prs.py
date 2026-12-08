@@ -59,14 +59,23 @@ def open_pulls(run=None) -> list:
         cursor = found["pageInfo"]["endCursor"]
 
 
+def has(main: set, folder: str) -> bool:
+    """Whether main has the roadmap in `folder`, given the Progress page's ids (`main`): there, or archived as complete
+    (Completed/<Name>), as the atlas matches the two (tauceti_progress.matches). A pull request still open that adds a
+    README in the folder of a roadmap archived since re-proposes a roadmap Tau Ceti has, and adds nothing: pull request
+    #986, open since 2026-10-16, re-adds PolynomialGaloisGroups, which Tau Ceti archived as complete on 2026-10-28; taken
+    for a proposal, it was named among those waiting off the map while the map held it as Tau Ceti's."""
+    return folder in main or "Completed/" + folder.split("/")[-1] in main
+
+
 def proposed(pulls: list, on_main: set) -> dict:
     """Roadmap folder -> the pull request that adds it: a README the pull request adds, in a folder main does
-    not have; of two pull requests adding one roadmap, the one updated last."""
+    not have (has); of two pull requests adding one roadmap, the one updated last."""
     chosen = {}
     for pull in pulls:
         for item in pull["files"]["nodes"]:
             found = README.match(item["path"])
-            if not found or item["changeType"] != "ADDED" or found.group(1) in on_main:
+            if not found or item["changeType"] != "ADDED" or has(on_main, found.group(1)):
                 continue
             folder = found.group(1)
             if folder not in chosen or pull["updatedAt"] > chosen[folder]["updatedAt"]:

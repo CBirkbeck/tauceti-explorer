@@ -66,7 +66,19 @@
     const roadmaps = new Map((data.roadmaps || []).map(roadmap => [roadmap.id, roadmap]));
     const stages = new Map((data.stages || []).map(stage => [stage.id, stage]));
     const children = new Map(), stagesByRoadmap = new Map();
-    const layerCache = new Map(), roadmapCache = new Map(), sourceOffsets = new Map();
+    const layerCache = new Map(), roadmapCache = new Map(), sourceOffsets = new Map(), sources = new Map();
+    // A roadmap's README; for one the page does not carry (scripts/tauceti_progress.py, leave_readmes), the blocks its own
+    // reading is read from (readmeCitations), each put back at its line, so that they read here as the README did.
+    function sourceOf(roadmap) {
+      if (!roadmap) return '';
+      if (roadmap.readme || !Array.isArray(roadmap.readmeCitations)) return String(roadmap.readme || '');
+      if (!sources.has(roadmap.id)) {
+        const lines = [];
+        for (const [line, text] of roadmap.readmeCitations) String(text).split('\n').forEach((part, index) => { lines[line + index] = part; });
+        sources.set(roadmap.id, Array.from(lines, part => part || '').join('\n'));
+      }
+      return sources.get(roadmap.id);
+    }
     for (const stage of stages.values()) {
       if (!stagesByRoadmap.has(stage.owner)) stagesByRoadmap.set(stage.owner, []);
       stagesByRoadmap.get(stage.owner).push(stage);
@@ -79,7 +91,7 @@
     function record(text, roadmap, original, fallbackLine) {
       const value = clean(text);
       if (!value) return null;
-      const source = String(roadmap?.readme || '');
+      const source = sourceOf(roadmap);
       if (!sourceOffsets.has(roadmap.id)) {
         const offsets = [0];
         for (let at = source.indexOf('\n'); at >= 0; at = source.indexOf('\n', at + 1)) offsets.push(at + 1);
@@ -119,7 +131,7 @@
       const occupied = owned.map(stage => [stage.contextStartLine || stage.sourceLine, stage.contextEndLine || stage.sourceLine]);
       let bibliography = false, depth = 0;
       const result = [];
-      for (const block of blocks(roadmap.readme)) {
+      for (const block of blocks(sourceOf(roadmap))) {
         const heading = /^(#{1,6})\s+(.+)/.exec(block.text);
         if (heading) {
           if (heading[1].length <= depth) bibliography = false;

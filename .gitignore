@@ -28,3 +28,6 @@ research/blueprint/issues-preview/
 research/blueprint/.drain-*
 campaign/
 data/tauceti-prs-readmes.json
+
+# The READMEs the Tau Ceti progress workflow reads, by their hash (scripts/tauceti_progress.py): kept between runs, not committed.
+.cache/
