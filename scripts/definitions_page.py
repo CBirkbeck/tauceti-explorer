@@ -83,9 +83,15 @@ def title_of(rid: str, roadmaps: dict) -> str:
     return re.sub(r"^Roadmap:\s*", "", (roadmaps.get(rid) or {}).get("title", rid), flags=re.I)
 
 
-def layer_link(layer: str, stages: dict, roadmaps: dict) -> str:
+def layer_link(layer: str, stages: dict, roadmaps: dict, *, names_only: bool = False) -> str:
     """The layer as a link into the atlas map: "<roadmap> · <key> <title>"."""
     stage = stages.get(layer)
+    if names_only:
+        rid = stage.get("owner") if stage else layer.split("#", 1)[0]
+        label = title_of(rid, roadmaps)
+        if rid not in roadmaps:
+            return html.escape(re.sub(r"^(?:tauceti:)?(?:TauCetiRoadmap|Completed)/", "", label))
+        return f'<a href="{html.escape("index.html#" + urlencode({"view": "roadmap", "id": rid, "selected": rid}))}">{html.escape(label)}</a>'
     if not stage:
         return f"<code>{html.escape(layer)}</code>"
     rid = stage.get("owner", "")
@@ -94,7 +100,7 @@ def layer_link(layer: str, stages: dict, roadmaps: dict) -> str:
     return f'<a href="{html.escape(href)}">{html.escape(title_of(rid, roadmaps))} · {html.escape(label)}</a>'
 
 
-def roadmap_status(entry: dict, stages: dict, roadmaps: dict, assigned: dict, planned: dict) -> tuple:
+def roadmap_status(entry: dict, stages: dict, roadmaps: dict, assigned: dict, planned: dict, *, names_only: bool = False) -> tuple:
     """(index cell, entry text, in a roadmap?) for one key definition. assigned: research/blueprint/keydefs/owners.json;
     planned: {node id: layer} of the promoted blueprints, where an owner's reserved node shows that it is planned."""
     layers = list(entry.get("owners") or [])
@@ -102,22 +108,34 @@ def roadmap_status(entry: dict, stages: dict, roadmaps: dict, assigned: dict, pl
     if not layers and owner.get("reserved") in planned:
         layers = [planned[owner["reserved"]]]
     if layers:
+        if names_only:
+            distinct = {}
+            for layer in layers:
+                rid = stages.get(layer, {}).get("owner") or layer.split("#", 1)[0]
+                distinct.setdefault(rid, layer)
+            return (html.escape(", ".join(title_of(rid, roadmaps) for rid in distinct)),
+                    "Yes: " + "<br>".join(layer_link(layer, stages, roadmaps, names_only=True)
+                                         for layer in distinct.values()), True)
         names = sorted({title_of(stages[layer]["owner"], roadmaps) for layer in layers if layer in stages} or set(layers))
         return (html.escape(", ".join(names)), "Yes: " + "<br>".join(layer_link(layer, stages, roadmaps) for layer in layers), True)
     if owner.get("owner"):
         title = owner.get("title") or owner.get("roadmap")
+        if names_only:
+            label = html.escape(title or "")
+            return (f'<span class="gap">Not yet</span> · going to {label}',
+                    f'<span class="gap">Not yet.</span> It has been given to {label}.', False)
         return (f'<span class="gap">Not yet</span> · going to {html.escape(title)}',
                 f'<span class="gap">Not yet.</span> It has been given to {html.escape(title)}, whose queued job '
                 f'<code>{html.escape(owner["owner"])}</code> plans it as <code>{html.escape(owner.get("reserved") or "")}</code>.', False)
     return ('<span class="gap">Not yet</span>', '<span class="gap">Not yet</span>, and no queued job receives its items: it needs a roadmap.', False)
 
 
-def dependency_html(ref: str, names: dict) -> str:
+def dependency_html(ref: str, names: dict, *, names_only: bool = False) -> str:
     if ref in names:
         return f'<a href="#{anchor(ref)}">{html.escape(names[ref])}</a>'
     match = re.match(r"^tauceti:TauCetiRoadmap/([^#]+)(?:#(.+))?$", ref)
     if match:
-        layer = (match.group(2) or "").replace("-", " ")
+        layer = "" if names_only else (match.group(2) or "").replace("-", " ")
         return html.escape(f"Tau Ceti {match.group(1)}" + (f", {layer}" if layer else ""))
     return f"<code>{html.escape(ref)}</code>"
 
@@ -136,8 +154,8 @@ def papers_html(entry: dict, papers: dict) -> str:
     return "<ul class=\"papers\">" + "".join(out) + "</ul>"
 
 
-def entry_html(number: int, entry: dict, status: str, names: dict, papers: dict) -> str:
-    depends = ", ".join(dependency_html(ref, names) for ref in entry.get("dependsOn") or []) or "none of the other key definitions"
+def entry_html(number: int, entry: dict, status: str, names: dict, papers: dict, *, names_only: bool = False) -> str:
+    depends = ", ".join(dependency_html(ref, names, names_only=names_only) for ref in entry.get("dependsOn") or []) or "none of the other key definitions"
     library = entry.get("library") or {}
     has = library.get("has") or []
     has_html = (" ".join(f"<code>{html.escape(ref)}</code>" for ref in has)) if has else "nothing that provides it"
@@ -172,13 +190,13 @@ def planned_nodes(atlas: dict) -> dict:
     return found
 
 
-def page(atlas: dict, surveys: list, galaxies: dict, papers: dict, enabled: list, assigned: dict | None = None) -> str:
+def page(atlas: dict, surveys: list, galaxies: dict, papers: dict, enabled: list, assigned: dict | None = None, *, names_only: bool = False) -> str:
     stages = {stage["id"]: stage for stage in atlas.get("stages", [])}
     roadmaps = {roadmap["id"]: roadmap for roadmap in atlas.get("roadmaps", [])}
     labels = {galaxy["id"]: galaxy.get("label", galaxy["id"]) for galaxy in galaxies.get("galaxies", [])}
     entries = ordered(surveys, galaxies)
     planned = planned_nodes(atlas)
-    status = {entry["id"]: roadmap_status(entry, stages, roadmaps, assigned or {}, planned) for entry in entries}
+    status = {entry["id"]: roadmap_status(entry, stages, roadmaps, assigned or {}, planned, names_only=names_only) for entry in entries}
     names = {entry["id"]: entry["name"] for entry in entries}
     published = {survey.get("area") for _, survey in surveys}
     waiting = [labels.get(area, area) for area in enabled if area not in published]
@@ -210,7 +228,7 @@ def page(atlas: dict, surveys: list, galaxies: dict, papers: dict, enabled: list
             near = "".join(f"<li><b>{rich(item.get('name'))}</b>: {rich(item.get('reason'))}</li>" for item in reserve if isinstance(item, dict))
             body.append(f'<h2 class="area">{html.escape(entry["areaLabel"])}</h2>'
                         + (f'<details class="reserve"><summary>{plural(len(reserve), "near miss", "near misses")}, with why each was left out</summary><ul>{near}</ul></details>' if near else ""))
-        body.append(entry_html(n, entry, status[entry["id"]][1], names, papers))
+        body.append(entry_html(n, entry, status[entry["id"]][1], names, papers, names_only=names_only))
     pending = (f'<p class="pending">Still being surveyed: {html.escape(", ".join(waiting))}. Each area\'s list appears here once its independent review accepts it.</p>'
                if waiting else "")
     return f"""<!doctype html>
@@ -317,7 +335,7 @@ footer {{ color: var(--faint); font-size: 13px; padding-block: 0 40px; }}
 """
 
 
-def render(atlas: dict, root: Path) -> str:
+def render(atlas: dict, root: Path, *, names_only: bool = False) -> str:
     """The page for the built atlas, from the files under root."""
     root = Path(root)
     galaxies = json.loads((root / "data" / "galaxies.json").read_text(encoding="utf-8"))
@@ -327,4 +345,4 @@ def render(atlas: dict, root: Path) -> str:
     enabled = json.loads(config.read_text(encoding="utf-8")).get("enabled", []) if config.exists() else []
     owners_path = root / "research" / "blueprint" / "keydefs" / "owners.json"
     assigned = json.loads(owners_path.read_text(encoding="utf-8")).get("definitions", {}) if owners_path.exists() else {}
-    return page(atlas, load_surveys(root), galaxies, papers, enabled, assigned)
+    return page(atlas, load_surveys(root), galaxies, papers, enabled, assigned, names_only=names_only)

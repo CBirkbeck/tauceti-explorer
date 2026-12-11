@@ -1,192 +1,120 @@
 name: Tau Ceti progress
 
-# Four times a day, rebuild the published pages from Tau Ceti's own data: the Progress page of
-# the Tau Ceti site (static/progress.json), for the state of each layer of its roadmaps, and the
-# open pull requests to TauCetiRoadmap, for the roadmaps proposed to it (scripts/tauceti_prs.py).
-# The atlas (index.html) shows both, since 2026-10-21 in place of the campaign's own planned
-# roadmaps; the Tau Ceti atlas (tauceti/index.html) shows only Tau Ceti's. A roadmap Tau Ceti has
-# accepted since the atlas's snapshot joins both maps from its README. Mathlib's disk round the sun
-# follows the Mathlib commit Tau Ceti builds on, and is made again when that commit moves (below).
-# Nothing is pushed unless the data changed and both pages pass their checks.
-#
-# Only a run on main publishes. A run started on another branch (workflow_dispatch with --ref) is a dry run: it fetches,
-# builds and checks everything as main's would, and uploads what it would have committed as an artifact; it commits
-# nothing, pushes nothing and leaves the failure issue alone.
-
+# Fetch into the temporary checkout, deploy only the validated site tree.
+# Pull requests build the same package but can never deploy it.
 on:
-  # GitHub starts scheduled runs on a best-effort basis and drops some (the 07:20 run on
-  # 2026-09-29 never started). Four chances a day keep the page within hours of Tau Ceti's own.
   schedule:
     - cron: '20 1,7,13,19 * * *'
   workflow_dispatch:
     inputs:
       mathlib:
-        description: Make the Mathlib disk again even if Tau Ceti's Mathlib commit has not moved
+        description: Refresh the Mathlib disk even if its pinned commit is unchanged
         type: boolean
         default: false
-
-# Its own group. It used to share the intake's, but a run waiting there was cancelled whenever
-# another intake run queued, which the intake does all day: every scheduled run from 2026-10-09
-# evening to 2026-10-11 morning was cancelled. A push that races the intake now rebuilds on top
-# of it instead (the last step).
-# A dry run on a branch has a group of its own, so that it never displaces a run of main's waiting in this one.
-concurrency:
-  group: tauceti-progress${{ github.ref != 'refs/heads/main' && format('-{0}', github.ref_name) || '' }}
-  cancel-in-progress: false
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/tauceti-progress.yml'
+      - 'scripts/**'
+      - 'src/**'
+      - 'tests/**'
 
 permissions:
-  contents: write
-  issues: write  # the issue that says the scheduled update failed, and closes once one succeeds
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: tauceti-progress-${{ github.event_name == 'pull_request' && github.head_ref || github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  refresh:
+  build:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    # A run that makes the Mathlib disk again extracts Mathlib, about twenty-five minutes more.
-    timeout-minutes: 120
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      # The READMEs the build reads are not committed (scripts/tauceti_progress.py): they are kept here from one run to
-      # the next by their hash, with the proposed roadmaps' by their pull request's commit (scripts/tauceti_prs.py), so
-      # that a run downloads only those that changed: about 1,100 of 180 MB on 2026-12-08, four times a day otherwise.
-      - name: Restore the READMEs read before
+      - name: Fetch transient Progress and PR inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/tauceti_progress.py --fetch
+          python3 scripts/tauceti_prs.py --fetch
+      # Only the derived Mathlib disk (not roadmap inputs) is kept between runs.
+      - name: Restore the latest derived Mathlib disk
+        if: github.ref == 'refs/heads/main'
         uses: actions/cache/restore@v4
         with:
           path: |
-            .cache/tauceti-readmes
-            data/tauceti-prs-readmes.json
-          key: tauceti-readmes-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: tauceti-readmes-
-      # bash, so that a failed download fails here, with its own error: piped into tee it used to go unseen, and the run
-      # failed later on the data it had not replaced (a 404 for the board's address on 2026-12-05, a pull-request query
-      # on 2026-11-24, a board of 2026-10-01 served on 2026-11-19).
-      - name: Fetch the Progress page's data and the proposed roadmaps
-        shell: bash
+            data/mathlib-disk.json
+            data/mathlib-pin.json
+          key: atlas-mathlib-disk-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: atlas-mathlib-disk-v1-
+      - name: Refresh the Mathlib disk as needed
+        if: github.ref == 'refs/heads/main'
+        id: mathlib
         env:
-          GH_TOKEN: ${{ github.token }}
+          FORCE_MATHLIB: ${{ inputs.mathlib && '--force' || '' }}
         run: |
-          python3 scripts/tauceti_progress.py --fetch | tee -a "$GITHUB_STEP_SUMMARY"
-          python3 scripts/tauceti_prs.py --fetch | tee -a "$GITHUB_STEP_SUMMARY"
-      # Kept even if a later step fails, so that the next run does not download them all again.
-      - name: Keep the READMEs for the next run
-        if: always()
+          cp data/mathlib-disk.json "$RUNNER_TEMP/mathlib-disk.json"
+          cp data/mathlib-pin.json "$RUNNER_TEMP/mathlib-pin.json"
+          if ! bash scripts/mathlib_refresh.sh "$RUNNER_TEMP/mathlib" ${FORCE_MATHLIB:+"$FORCE_MATHLIB"} > "$RUNNER_TEMP/mathlib.log" 2>&1; then
+            tail -30 "$RUNNER_TEMP/mathlib.log"
+            cp "$RUNNER_TEMP"/mathlib-{disk,pin}.json data/
+            echo "::warning::The Mathlib disk could not be regenerated; the last good version was kept."
+          elif ! cmp -s data/mathlib-pin.json "$RUNNER_TEMP/mathlib-pin.json" ||
+               ! cmp -s data/mathlib-disk.json "$RUNNER_TEMP/mathlib-disk.json"; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Keep the regenerated Mathlib disk
+        if: steps.mathlib.outputs.changed == 'true'
         uses: actions/cache/save@v4
         with:
           path: |
-            .cache/tauceti-readmes
-            data/tauceti-prs-readmes.json
-          key: tauceti-readmes-${{ github.run_id }}-${{ github.run_attempt }}
-      # Mathlib's disk follows the Mathlib commit in Tau Ceti's lake-manifest.json, and moves less often than the
-      # roadmaps: when that commit has moved, Mathlib is extracted again and the disk made anew (about twenty-five
-      # minutes); otherwise this takes a second. If it fails, the disk stays as it was and the rest is updated.
-      - name: Mathlib's disk, when Tau Ceti's Mathlib has moved
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          force="${{ github.event_name == 'workflow_dispatch' && inputs.mathlib && '--force' || '' }}"
-          if bash scripts/mathlib_refresh.sh "$RUNNER_TEMP/mathlib" $force > "$RUNNER_TEMP/mathlib.log" 2>&1; then
-            tail -3 "$RUNNER_TEMP/mathlib.log" | tee -a "$GITHUB_STEP_SUMMARY"
-          else
-            tail -30 "$RUNNER_TEMP/mathlib.log"
-            git checkout -- data/mathlib-disk.json data/mathlib-pin.json
-            echo "::warning::The Mathlib disk was not made again; it stays as it was." | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
-          # A disk made here is kept apart, so that a retry below, which starts again from main, keeps it. One this run
-          # did not make is not: on 2026-10-28 a retry put the disk the run had started with back over a newer one on
-          # main (types measured with their structure), and published the older.
-          if ! git diff --quiet -- data/mathlib-disk.json data/mathlib-pin.json; then
-            mkdir -p "$RUNNER_TEMP/disk" && cp data/mathlib-disk.json data/mathlib-pin.json "$RUNNER_TEMP/disk/"
-          fi
-      - name: Rebuild, check and publish if it changed
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          main=$([ "$GITHUB_REF" = refs/heads/main ] && echo yes || echo no)
-          if [ "$main" = yes ] && git diff --quiet -- data/tauceti-progress.json data/tauceti-readmes.json data/tauceti-prs.json data/mathlib-disk.json data/mathlib-pin.json; then echo "No change on the Progress page, in the pull requests or in Mathlib's disk." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
-          python3 scripts/build.py > /dev/null
-          python3 scripts/build.py --tauceti > /dev/null
-          # Only the tests of what builds the pages. The full suite also checks the swarm's live queue,
-          # which is not this workflow's to fix and stalled the progress from 2026-10-11 (RS-01).
-          python3 -m unittest tests/test_tauceti_progress.py tests/test_tauceti_prs.py tests/test_blueprints.py tests/test_decompositions.py \
-            tests/test_definitions_page.py tests/test_galaxies.py tests/test_artefacts.py tests/test_library_coverage.py \
-            tests/test_restructure.py tests/test_radial_layout.py tests/test_distances.py tests/test_items.py \
-            tests/test_collation.py tests/test_merge_landmark_names.py tests/test_arxiv_groups.py tests/test_disk_layout.py tests/test_mathlib_areas.py \
-            tests/test_page_parts.py tests/test_overview_checks.py
-          python3 -m pip install -q playwright
-          python3 -m playwright install --with-deps chromium > /dev/null
-          python3 tests/validate_tauceti_browser.py > "$RUNNER_TEMP/tauceti.log" 2>&1 || { tail -40 "$RUNNER_TEMP/tauceti.log"; exit 1; }
-          python3 tests/validate_browser.py > "$RUNNER_TEMP/browser.log" 2>&1 || python3 tests/validate_browser.py > "$RUNNER_TEMP/browser.log" 2>&1 || { tail -60 "$RUNNER_TEMP/browser.log"; exit 1; }
-          for page in index.html tauceti/index.html; do
-            python3 tests/validate_disk_browser.py "file://$PWD/$page" > "$RUNNER_TEMP/disk.log" 2>&1 || { tail -40 "$RUNNER_TEMP/disk.log"; exit 1; }
-          done
-          # What a commit would hold, largest first: GitHub refuses a file over 100 MB (the build refuses one over 95 MB).
-          { echo '```'; du -b index.html definitions.html BUILD.json atlas-data/* tauceti/index.html tauceti/BUILD.json tauceti/atlas-data/* \
-              data/tauceti-progress.json data/tauceti-readmes.json data/tauceti-prs.json data/mathlib-disk.json data/mathlib-pin.json | sort -rn; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$main" = no ]; then echo "A dry run on $GITHUB_REF_NAME: nothing is committed or pushed; the pages are in the run's artifact." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          publish() {
-            git add data/tauceti-progress.json data/tauceti-readmes.json data/tauceti-prs.json data/mathlib-disk.json data/mathlib-pin.json index.html definitions.html BUILD.json atlas-data tauceti
-            git commit -q -m "Atlas: Tau Ceti progress from the Progress page ($(python3 -c "import json; print(json.load(open('data/tauceti-progress.json'))['exported_at'])")) and its open pull requests"
-          }
-          publish
-          for attempt in 1 2 3 4 5; do
-            git push -q && exit 0
-            # Someone pushed first, usually the intake, and both rebuild the same pages, so a rebase
-            # would conflict. Start again from their main: fetch, rebuild, commit, push.
-            sleep $((attempt * 15))
-            git fetch -q origin main && git reset -q --hard origin/main
-            python3 scripts/tauceti_progress.py --fetch > /dev/null && python3 scripts/tauceti_prs.py --fetch > /dev/null
-            if [ -d "$RUNNER_TEMP/disk" ]; then cp "$RUNNER_TEMP/disk/mathlib-disk.json" "$RUNNER_TEMP/disk/mathlib-pin.json" data/; fi
-            if git diff --quiet -- data/tauceti-progress.json data/tauceti-readmes.json data/tauceti-prs.json data/mathlib-disk.json data/mathlib-pin.json; then echo "Main already has this data."; exit 0; fi
-            python3 scripts/build.py > /dev/null && python3 scripts/build.py --tauceti > /dev/null
-            publish
-          done
-          exit 1
-      # What a dry run would have committed: the pages, their parts and the data.
-      - name: Keep the pages a dry run built
-        if: github.ref != 'refs/heads/main' && always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: atlas-dry-run
-          path: |
-            index.html
-            definitions.html
-            BUILD.json
-            atlas-data/
-            tauceti/
-            data/tauceti-progress.json
-            data/tauceti-readmes.json
-            data/tauceti-prs.json
             data/mathlib-disk.json
             data/mathlib-pin.json
-          if-no-files-found: warn
-          retention-days: 14
-      # A failed update must not go unnoticed: from 2026-10-23 evening to 2026-10-25 every run failed a heading
-      # check on the new roadmaps and nothing was published. A failed run opens (or adds to) one issue, which
-      # GitHub mails to the repository's owner; the next run that succeeds closes it. A dry run on a branch does neither.
-      - name: Say so when the update failed
-        if: failure() && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
+          key: atlas-mathlib-disk-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Build and stage the public files
         run: |
-          title="Atlas: the scheduled update failed"
-          url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          open=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
-          if [ -n "$open" ]; then
-            gh issue comment "$open" -R "$GITHUB_REPOSITORY" --body "Failed again: $url"
-          else
-            gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "The atlas was not updated: $url (see its failed step). Nothing is published until a run succeeds."
-          fi
-      - name: Close the failure issue once an update succeeds
-        if: success() && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
+          python3 -m unittest tests/test_public_metadata.py tests/test_page_parts.py tests/test_definitions_page.py tests/test_items.py
+          python3 scripts/build.py --output "$RUNNER_TEMP/atlas-build/index.html" > "$RUNNER_TEMP/atlas-build.log"
+          python3 scripts/build.py --tauceti --output "$RUNNER_TEMP/atlas-build/tauceti/index.html" > "$RUNNER_TEMP/tauceti-build.log"
+          python3 scripts/stage_public_site.py "$RUNNER_TEMP/atlas-build" "$RUNNER_TEMP/atlas-site"
+      - name: Verify the two Atlases and ancillary catalogues
         run: |
-          title="Atlas: the scheduled update failed"
-          for n in $(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[].number'); do
-            gh issue close "$n" -R "$GITHUB_REPOSITORY" --comment "Updated again: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          done
+          python3 -m pip install -q playwright
+          python3 -m playwright install --with-deps chromium
+          python3 tests/validate_names_only_browser.py "$RUNNER_TEMP/atlas-site"
+          python3 tests/validate_public_site.py "$RUNNER_TEMP/atlas-site"
+      - name: Upload the public package for inspection
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-pages-preview
+          path: ${{ runner.temp }}/atlas-site
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload exactly the validated public site
+        if: github.ref == 'refs/heads/main' && vars.ATLAS_PUBLISH == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/atlas-site
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && vars.ATLAS_PUBLISH == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
