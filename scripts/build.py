@@ -29,6 +29,7 @@ from roadmap_dependencies import add_dependencies, follow_pull_requests  # noqa:
 from arxiv_groups import UNCLASSIFIED, group_by_arxiv  # noqa: E402
 from atlas_distances import measure as measure_page_distances  # noqa: E402
 from disk_layout import layout as disk_layout  # noqa: E402
+from public_metadata import project as public_metadata  # noqa: E402
 from page_parts import FOLDER as PARTS_FOLDER, LIMIT as FILE_LIMIT, split as split_parts, write as write_parts  # noqa: E402
 
 
@@ -343,7 +344,9 @@ def build(output: Path, blueprints: Path | None = None, variant: str | None = No
         page = page.replace(marker, safe_script(read_text(path)))
     # The page quotes no source: a citation carries its locator, never a passage (PROTOCOL.md section 5).
     # The roadmaps, their layers and the links go into parts beside the page, loaded before it reads its data (scripts/page_parts.py).
-    core, parts = split_parts(drop_source_excerpts(atlas))
+    names_only = variant in (None, "tauceti")
+    public = public_metadata(atlas, {rid: row.get("readme") for rid, row in rows.items()}) if names_only else drop_source_excerpts(atlas)
+    core, parts = split_parts(public)
     for name, part in parts.items():
         if re.search(r"/(?:Users|home)/[^/\s]+/", json.dumps(part, ensure_ascii=False)):
             raise ValueError(f"An absolute home directory remains in the public atlas's {name}.")
@@ -357,7 +360,7 @@ def build(output: Path, blueprints: Path | None = None, variant: str | None = No
     if re.search(r"/\*__[A-Z_]+__\*/", page):
         raise ValueError("An unresolved build marker remains in the page.")
     # Set initial counters too, so they agree with the data before app startup.
-    for element_id, count in (("roadmap-total", len(atlas["roadmaps"])), ("stage-total", len(atlas["stages"]))):
+    for element_id, count in (("roadmap-total", len(public["roadmaps"])), ("stage-total", len(public["stages"]))):
         page = re.sub(r'(<b id="' + element_id + r'">)[^<]*(</b>)', lambda match: match[1] + f"{count:,}" + match[2], page)
     notices = "\n\n".join(read_text(path) for path in ("NOTICE", "LICENSE", "vendor/D3-LICENSE.txt", "vendor/KaTeX-LICENSE.txt"))
     page = page.replace("</head>", "<!--\n" + comment_text(notices) + "\n-->\n</head>", 1)
@@ -431,6 +434,8 @@ def build(output: Path, blueprints: Path | None = None, variant: str | None = No
         report["proposals"] = {key: atlas["proposals"][key] for key in ("openPulls", "pulls", "layers", "unplaced", "updatedAt")}
         report["proposals"]["roadmaps"] = len(atlas["proposals"]["roadmaps"])
     report["variant"] = variant or "atlas"
+    report["namesOnly"] = names_only
+    report["displayedStages"] = len(public["stages"])
     (output.parent / "BUILD.json" if variant else ROOT / "BUILD.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
 

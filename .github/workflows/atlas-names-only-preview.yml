@@ -1,0 +1,48 @@
+name: Validate names-only Atlas
+
+# This is a preview only. It never writes a branch, an issue, or GitHub Pages.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  atlas:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'chucho/atlas-names-only'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch transient build inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/tauceti_progress.py --fetch
+          python3 scripts/tauceti_prs.py --fetch
+      - name: Build the two public routes
+        run: |
+          python3 scripts/build.py --output "$RUNNER_TEMP/atlas-preview/index.html" > "$RUNNER_TEMP/atlas-build.log"
+          python3 scripts/build.py --tauceti --output "$RUNNER_TEMP/atlas-preview/tauceti/index.html" > "$RUNNER_TEMP/tauceti-build.log"
+          python3 -m unittest tests/test_public_metadata.py tests/test_page_parts.py
+      - name: Verify the main and Tau Ceti routes, including offline use
+        run: |
+          python3 -m pip install -q playwright
+          python3 -m playwright install --with-deps chromium
+          python3 tests/validate_names_only_browser.py "$RUNNER_TEMP/atlas-preview"
+          python3 scripts/package_public_atlas.py "$RUNNER_TEMP/atlas-preview" "$RUNNER_TEMP/atlas-names-only.zip"
+      - name: Upload the verified Atlas pages and shards only
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-names-only
+          path: ${{ runner.temp }}/atlas-names-only.zip
+          if-no-files-found: error
+          retention-days: 7
