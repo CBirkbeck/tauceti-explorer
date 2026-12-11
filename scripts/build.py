@@ -332,6 +332,7 @@ def build(output: Path, blueprints: Path | None = None, variant: str | None = No
         "LANDMARKS": "src/landmarks.js",
         "PRESENTATION": "src/presentation.js",
         "REFERENCES": "src/references.js",
+        "LINKS": "src/links.js",
         "LIVE": "src/live.js",
         "APP": "src/app.js",
     }
