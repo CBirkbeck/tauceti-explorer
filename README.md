@@ -126,6 +126,7 @@ The builder packages the checked-in snapshot. To update the published mathematic
 - `scripts/snapshot/`: the pipeline and procedure that rebuild `data/atlas.json`, `data/status.json` and `content/` from an upstream checkout.
 - `data/bibliography.json`: supplied bibliographic identities for common source abbreviations; no local reference files.
 - `src/references.js`: extracts cited reading with its topic, layer or roadmap scope.
+- `src/links.js`: where a relative link in a roadmap's text leads. The snapshot's text names a roadmap by its path in the snapshot's mirror (`content/tau-ceti/`); a README read from the roadmap repository since (a roadmap added or rewritten after the snapshot) names it by its folder there, and links to other files open on GitHub.
 - `src/landmarks.js`: source-faithful extraction of key definitions, results and constructions.
 - `content/`: sanitized source Markdown documents.
 - `scripts/build.py`: portable offline builder. `scripts/galaxies.py` regroups roadmaps into the subject galaxies at build time.

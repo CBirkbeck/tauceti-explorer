@@ -61,6 +61,20 @@ def comment_text(text: str) -> str:
     return text.replace("--", "—")
 
 
+def readme_address(roadmap: dict, row: dict | None) -> str:
+    """The README of a Tau Ceti roadmap as the atlas read it, so a line number points at the right line: main's
+    when the copy is current, else the snapshot's commit. On main it is where the roadmap's row of the Progress page
+    (`row`, tauceti_progress.matches) says it is, not where the roadmap's id would put it: the id is the snapshot's,
+    and stays under TauCetiRoadmap/ when the roadmap has since moved to Completed/. Without a row, the id's folder."""
+    row = row or {}
+    current = hashlib.sha256(roadmap["readme"].encode("utf-8")).hexdigest() == row.get("readme_sha")
+    head, path = (roadmap.get("statusSnapshot") or {}).get("head"), roadmap.get("repositoryPath") or ""
+    if not current and head and path and not path.startswith("http"):
+        return f"https://github.com/TauCetiProject/TauCetiRoadmap/blob/{head}/{path}"
+    on_main = row.get("readme") if isinstance(row.get("readme"), str) and row.get("readme") else roadmap["id"].split(":", 1)[1] + "/README.md"
+    return TAUCETI_BLOB + on_main
+
+
 def assemble(require_distances: bool = True, blueprints: Path | None = None, current_layers: bool = False) -> tuple:
     """The atlas data, checked; and what the build report needs. Raises ValueError on any problem.
 
@@ -270,15 +284,8 @@ def build(output: Path, blueprints: Path | None = None, variant: str | None = No
         folder = lambda roadmap_id: roadmap_id.split(":", 1)[1]
         rows = tauceti_rows(atlas, board or {})
 
-        def address(roadmap):
-            """The README as the atlas read it, so a line number points at the right line: main's when the copy is
-            current, else the snapshot's commit."""
-            current = hashlib.sha256(roadmap["readme"].encode("utf-8")).hexdigest() == rows.get(roadmap["id"], {}).get("readme_sha")
-            head, path = (roadmap.get("statusSnapshot") or {}).get("head"), roadmap.get("repositoryPath") or ""
-            if not current and head and path and not path.startswith("http"):
-                return f"https://github.com/TauCetiProject/TauCetiRoadmap/blob/{head}/{path}"
-            return TAUCETI_BLOB + folder(roadmap["id"]) + "/README.md"
-        readmes = {r["id"]: (r["readme"], folder(r["id"]), address(r)) for r in atlas["roadmaps"] if r.get("origin") == "tauceti" and r.get("readme")}
+        readmes = {r["id"]: (r["readme"], folder(r["id"]), readme_address(r, rows.get(r["id"]))) for r in atlas["roadmaps"]
+                   if r.get("origin") == "tauceti" and r.get("readme")}
         # Every row of the board declares a category, those of folders that are not on the map (an umbrella) included.
         declared = {"tauceti:" + row["id"]: row.get("arxiv") for row in (board or {}).get("rows", [])}
         declared.update({roadmap_id: row.get("arxiv") for roadmap_id, row in rows.items()})
@@ -325,6 +332,7 @@ def build(output: Path, blueprints: Path | None = None, variant: str | None = No
         "LANDMARKS": "src/landmarks.js",
         "PRESENTATION": "src/presentation.js",
         "REFERENCES": "src/references.js",
+        "LINKS": "src/links.js",
         "LIVE": "src/live.js",
         "APP": "src/app.js",
     }

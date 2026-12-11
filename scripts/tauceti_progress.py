@@ -348,10 +348,14 @@ def readme_layers(text: str) -> list:
     return out
 
 
-def layer_stages(roadmap_id: str, row: dict, text: str, source_path: str | None = None) -> tuple:
+def layer_stages(roadmap_id: str, row: dict, text: str, source_path: str | None = None, known: dict | None = None) -> tuple:
     """A roadmap's layers, as the board lists them: (stages, stage edges, whether they were read from the README).
     Each layer is described by its section of the README and comes after the one before it. When the board lists no
-    layers, because it cannot read the README's headings, they are read from the README (readme_layers)."""
+    layers, because it cannot read the README's headings, they are read from the README (readme_layers).
+
+    `source_path` is where `text` was read from, which its relative links are written against: the README's path in
+    the roadmap repository (the row's), unless given. `known` gives the id a layer already has in the atlas, by its
+    key and heading (layer_title); any other layer is named after its heading."""
     lines = text.splitlines()
 
     def section(label):
@@ -378,7 +382,7 @@ def layer_stages(roadmap_id: str, row: dict, text: str, source_path: str | None 
     for index, (layer, label) in enumerate(layers):
         short = label[len(layer):].lstrip(" :.—–-").strip() if label.startswith(layer) else label
         line, body = section(label)
-        stage = {"id": f"{roadmap_id}#{slug(label)}", "owner": roadmap_id, "key": layer, "title": short or layer, "description": body[:4000],
+        stage = {"id": (known or {}).get((layer, layer_title(label, layer))) or f"{roadmap_id}#{slug(label)}", "owner": roadmap_id, "key": layer, "title": short or layer, "description": body[:4000],
                  "requires": [stages[-1]["id"]] if stages else [], "consumers": [], "sourcePath": source_path, "repositoryPath": row.get("readme"),
                  "sourceLine": line, "contextStartLine": line, "contextEndLine": line, "depth": index, "firstAction": "", "status": "unknown",
                  "origin": "tauceti", "parentStageId": None, "isLeaf": True, "headingLevel": 2, "sectionKind": "layer", "anchor": slug(label)}
@@ -420,8 +424,8 @@ def stale_roadmaps(atlas: dict, progress: dict, readmes: dict) -> dict:
 
     A roadmap is stale when the board lists a layer the snapshot lacks, or no longer lists one the snapshot has
     (compared by key, as apply() matches them); or when its README has changed since the snapshot (the board's
-    readme_sha) and either the board's layer headings are no longer the snapshot's, or (with its current README in
-    `readmes`) a sub-layer of the snapshot's no longer appears in it. A roadmap the board lists without layers is
+    readme_sha) and either the board's layer headings are no longer the snapshot's, each under the key it had, or (with
+    its current README in `readmes`) a sub-layer of the snapshot's no longer appears in it. A roadmap the board lists without layers is
     never stale: there is nothing to compare."""
     by_id = {roadmap["id"]: roadmap for roadmap in atlas["roadmaps"]}
     owned = defaultdict(list)
@@ -445,8 +449,9 @@ def stale_roadmaps(atlas: dict, progress: dict, readmes: dict) -> dict:
         if readme_sha(by_id[roadmap_id]) == row.get("readme_sha"):
             continue
         headings = field(row, "layers", [])
-        listed = sorted(layer_title(headings[index] if index < len(headings) else key, key) for index, key in enumerate(ids))
-        if listed != sorted(layer_title(stage.get("title") or "", stage.get("key") or "") for stage in top):
+        # Each heading with its key, as apply() matches the states: the same headings under other keys are a change too.
+        listed = sorted((key, layer_title(headings[index] if index < len(headings) else key, key)) for index, key in enumerate(ids))
+        if listed != sorted((stage.get("key") or "", layer_title(stage.get("title") or "", stage.get("key") or "")) for stage in top):
             found[roadmap_id] = "its README has changed the headings of its layers"
             continue
         text = readmes.get(row["id"])
@@ -457,6 +462,19 @@ def stale_roadmaps(atlas: dict, progress: dict, readmes: dict) -> dict:
         if missing:
             found[roadmap_id] = f"its README no longer has the sub-layers {', '.join(missing[:6])}{' …' if len(missing) > 6 else ''}"
     return found
+
+
+def snapshot_ids(atlas: dict, roadmaps) -> dict:
+    """The id of each top-level layer of the given roadmaps, by roadmap and then by (key, heading as layer_title
+    reads it), for the layers that are the only one of their roadmap with that key and heading. The snapshot named a
+    layer as GitHub anchors a heading (`...-schemes-over-ℤ`, `chevalleydemazure`), which slug() does not, and the
+    board drops a closing parenthetical that the snapshot's id has."""
+    found = defaultdict(lambda: defaultdict(list))
+    for stage in atlas["stages"]:
+        if stage.get("owner") in roadmaps and not stage.get("expansion") and not stage.get("parentStageId"):
+            key = stage.get("key") or ""
+            found[stage["owner"]][(key, layer_title(stage.get("title") or "", key))].append(stage["id"])
+    return {roadmap_id: {name: ids[0] for name, ids in layers.items() if len(ids) == 1} for roadmap_id, layers in found.items()}
 
 
 # Tables of the atlas keyed by a layer's id (a planet's by `<layer id>::landmark:<n>`).
@@ -470,15 +488,20 @@ def refresh_roadmaps(atlas: dict, progress: dict, readmes: dict) -> set:
     (`readmes`, by the board's id; else the snapshot's copy, when that is still current), and replace the snapshot's.
     The snapshot's layers go with everything the atlas keeps of them: links between layers, statuses, presentation,
     planets, audit verdicts, refinements, and the roadmap's own report, which describes them. A link from another
-    roadmap stays a link between the roadmaps. A current layer whose heading has not changed has the same id as before,
-    but nothing recorded of the old layer is kept for it: its section was read again. The roadmap is marked
-    (layersRefreshed) and takes its current README. Returns the ids of the snapshot's layers replaced, so that
-    tables read later can leave them out."""
+    roadmap stays a link between the roadmaps. A current layer whose heading has not changed (the same key and the same
+    words, as stale_roadmaps compares them) has the same id as before, so that a link to it still opens it, even where
+    the snapshot spelt the id otherwise than a new layer's is (snapshot_ids); but nothing recorded of the old layer is
+    kept for it: its section was read again. The roadmap is marked (layersRefreshed) and takes its current README, and
+    with it that README's place in the roadmap repository (sourcePath, the board's path: Completed/ when it has moved
+    there), which the relative links in its text are written against; the snapshot's place for it was in the mirror
+    the snapshot was read from. Returns the ids of the snapshot's layers replaced, so that tables read later can
+    leave them out."""
     stale = stale_roadmaps(atlas, progress, readmes)
     if not stale:
         return set()
     rows = matches(atlas, progress)
     before = Counter(stage["owner"] for stage in atlas["stages"] if stage.get("owner") in stale and not stage.get("expansion"))
+    kept_ids = snapshot_ids(atlas, stale)
     gone = {stage["id"] for stage in atlas["stages"] if stage.get("owner") in stale}
     atlas["stages"] = [stage for stage in atlas["stages"] if stage["id"] not in gone]
     for stage in atlas["stages"]:
@@ -513,11 +536,20 @@ def refresh_roadmaps(atlas: dict, progress: dict, readmes: dict) -> set:
         text = readmes.get(row["id"])
         if text is None and readme_sha(roadmap) == row.get("readme_sha"):
             text = roadmap.get("readme")
-        stages, edges, _ = layer_stages(roadmap_id, row, text or "", roadmap.get("sourcePath"))
+        # Text read from the current README is where the board says that README is; without it the layers have no
+        # text, and the roadmap keeps the snapshot's README and its place.
+        current = row.get("readme") if text is not None and isinstance(row.get("readme"), str) and row.get("readme") else None
+        source = current or roadmap.get("sourcePath")
+        stages, edges, _ = layer_stages(roadmap_id, row, text or "", source, kept_ids.get(roadmap_id))
+        if len({stage["id"] for stage in stages}) < len(stages):
+            # Never two layers under one id: a kept id that a new layer's own name also gives is not kept.
+            stages, edges, _ = layer_stages(roadmap_id, row, text or "", source)
         if isinstance(overlay.get("roadmaps"), dict):
             overlay["roadmaps"].pop(roadmap_id, None)
         if text is not None:
             roadmap.update(readme=text, sections=[], sourceSha256=readme_sha({"readme": text}))
+        if current:
+            roadmap["sourcePath"] = current
         roadmap["stages"] = [stage["id"] for stage in stages]
         roadmap["layersRefreshed"] = {"reason": stale[roadmap_id], "snapshotLayers": before[roadmap_id], "layers": len(stages), "readme": text is not None}
         atlas["stages"] += stages
