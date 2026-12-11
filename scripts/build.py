@@ -241,7 +241,7 @@ def build(output: Path, blueprints: Path | None = None, variant: str | None = No
         # Each Tau Ceti roadmap declares an arXiv category; it sits in an area that category allows.
         fit_to_arxiv(atlas, board)
     # The key definitions page lists what the explorer's own surveys found (research/blueprint/PROTOCOL.md, section 19).
-    listing = definitions_page(atlas, ROOT) if variant is None else None
+    listing = definitions_page(atlas, ROOT, names_only=True) if variant is None else None
     if variant in (None, "tauceti"):
         # The Tau Ceti build: only the roadmaps Tau Ceti's Progress page reports.
         atlas = tauceti_only(atlas)
